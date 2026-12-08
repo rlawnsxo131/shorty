@@ -1,0 +1,7 @@
+.Header {
+	display: flex;
+	justify-content: flex-end;
+	align-items: center;
+	height: 2.825rem;
+	/* background: var(--gray-2); */
+}

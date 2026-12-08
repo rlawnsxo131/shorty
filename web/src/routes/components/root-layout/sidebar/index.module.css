@@ -1,0 +1,43 @@
+.Sidebar {
+	position: relative;
+	width: 200px;
+	transition: width 0.2s ease;
+	z-index: var(--z-index-sidebar);
+	/* background: var(--gray-2); */
+
+	&[data-collapsed="true"] {
+		width: 54px;
+	}
+
+	.brand {
+		height: 2.825rem;
+		display: flex;
+		align-items: center;
+		padding: 0.5rem;
+		gap: 0.25rem;
+
+		.logo {
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			flex-shrink: 0;
+			font-size: 1.25rem;
+			font-weight: 600;
+			color: var(--gray-12);
+		}
+	}
+
+	.sidebar-content {
+		/* 사이드바 접힐 때(64px) 가로 스크롤 방지 */
+		overflow-x: hidden;
+		overflow-y: auto;
+	}
+
+	.sidebar-trigger {
+		position: absolute;
+		top: 0;
+		right: 0;
+		/* transform: translateX(100%), ; */
+		transform: translate(100%, 25%);
+	}
+}

@@ -1,0 +1,12 @@
+:root,
+.light,
+.light-theme,
+.radix-themes {
+	--color-background: #fff;
+}
+
+.dark,
+.dark-theme,
+:is(.dark, .dark-theme) :where(.radix-themes:not(.light, .light-theme)) {
+	--color-background: #111;
+}

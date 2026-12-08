@@ -1,0 +1,29 @@
+type ExampleService struct {
+	txManager *repository.TxManager
+	repo      *repository.ExampleRepository
+}
+
+// 1. 일반 조회 (트랜잭션 및 락 없음)
+func (s *ExampleService) GetExample(ctx context.Context, id int64) (*repository.Example, error) {
+	return s.repo.FindByID(ctx, id)
+}
+
+// 2. 트랜잭션 + 비관적 락(FOR UPDATE)이 필요한 수정 로직
+func (s *ExampleService) UpdateNameSafely(ctx context.Context, id int64, newName string) error {
+	return s.txManager.WithTx(ctx, func(tx *sql.Tx) error {
+		// 트랜잭션 내에서 Row Lock을 걸고 조회
+		item, err := s.repo.FindByID(ctx, id, repository.WithTx(tx), repository.WithLock())
+		if err != nil {
+			return fmt.Errorf("load for update: %w", err)
+		}
+
+		item.Name = newName
+
+		// 동일한 트랜잭션(tx)을 전달하여 업데이트
+		if err := s.repo.Update(ctx, item, repository.WithTx(tx)); err != nil {
+			return fmt.Errorf("save updated item: %w", err)
+		}
+
+		return nil // 에러가 없으면 TxManager가 자동으로 Commit 수행
+	})
+}

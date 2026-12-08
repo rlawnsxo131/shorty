@@ -1,0 +1,28 @@
+* {
+	box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+	height: 100%;
+	margin: 0;
+	padding: 0;
+}
+
+a {
+	/* 브라우저 기본 파란색/보라색(:visited) 링크 색상 제거 */
+	color: inherit;
+	/* 기본 밑줄 제거 */
+	text-decoration: none;
+	/* 폰트 및 줄간격 상속 */
+	font: inherit;
+	/* 모바일 터치 하이라이트 잔상 제거 */
+	-webkit-tap-highlight-color: transparent;
+	/* 키보드 접근성 (Tab 이동 시 포커스 링 유지) */
+	/* &:focus-visible {
+    outline: 2px solid var(--blue-8, #3b82f6);
+    outline-offset: 2px;
+    border-radius: 4px;
+  } */
+}

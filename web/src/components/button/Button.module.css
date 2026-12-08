@@ -1,0 +1,48 @@
+.Button {
+	appearance: none;
+	border: 1px solid transparent; /* 나중에 테두리가 생기는 variant(outline 등)와 높이를 맞추기 위해 transparent 권장 */
+	margin: 0;
+
+	/* 타이포그래피 상속 (<button>은 기본적으로 부모 폰트를 상속받지 않음) */
+	font-family: inherit;
+	font-weight: inherit;
+	line-height: 1; /* 텍스트와 아이콘 세로 중앙 정렬 오차 방지 */
+	text-decoration: none;
+
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	white-space: nowrap; /* 버튼 텍스트가 2줄로 꺾이는 현상 방지 */
+
+	cursor: pointer;
+	user-select: none; /* 연속 클릭 시 버튼 내부 텍스트가 파랗게 드래그되는 현상 방지 */
+	-webkit-tap-highlight-color: transparent; /* 모바일 터치 시 파란/회색 네모 잔상 제거 */
+
+	/* 스타일 커스텀 시작 */
+	height: 2rem;
+	padding: 0 0.875rem;
+	font-size: 1rem;
+	border-radius: 6px;
+	gap: 0.5rem;
+	color: var(--blue-contrast);
+	background-color: var(--blue-9);
+
+	&:hover {
+		background-color: var(--blue-10);
+	}
+	&:disabled {
+		cursor: not-allowed;
+		color: var(--gray-8);
+		background-color: var(--gray-3);
+	}
+
+	/* &[data-size="sm"] {
+		
+	} */
+
+	/* 키보드 접근성 (마우스 클릭 시엔 안 보이고, Tab 키 이동 시에만 포커스 링 표시) */
+	/* &:focus-visible {
+		outline: 2px solid red;
+		outline-offset: 2px;
+	} */
+}

@@ -1,0 +1,5 @@
+.Root {
+	display: flex;
+	height: 100%;
+	overflow: clip;
+}

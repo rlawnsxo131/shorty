@@ -1,0 +1,57 @@
+app:
+  port: 8080
+  timezone: Asia/Seoul
+  log_level: debug
+
+http:
+  # 응답 데이터 전송 최대 시간
+  write_timeout: 15
+
+  # 요청 헤더를 읽는 최대 시간
+  read_header_timeout: 5
+
+  # 요청 바디를 읽는 최대 시간
+  read_timeout: 15
+
+  # 연결(Keep-Alive)을 유지하는 최대 시간
+  idle_timeout: 60
+
+  # request ip 기록시, 아래 ip 는 신뢰할수 있는 ip 로 판단
+  # 아래 ip 에 해당하지 않는 ip 중 첫번째 ip 를 외부 요청 ip 로 판단
+  trust_ips:
+    - "127.0.0.1/32" # 로컬 개발 환경용 루프백 (IPv4)
+    - "::1/128" # 로컬 개발 환경용 루프백 (IPv6)
+    # ex)
+    # - "10.0.0.0/8"     # AWS VPC 기본 내부 사설망 대역
+    # - "172.16.0.0/12"  # AWS ECS, EKS(도커 CNI) 사설 대역
+    # - "192.168.0.0/16" # 일반 사설 네트워크 대역
+
+  cors_allow_origins:
+    - "http://localhost:*"
+
+  cop_trust_origins:
+    - "https://localhost:8080"
+    - "https://localhost:8081"
+
+mysql:
+  user: "root"
+  password: "1234"
+  addr: "127.0.0.1"
+  db_name: "shorty"
+
+  # 서버 초기 연결 제한 시간
+  timeout: 5
+
+  # 쿼리 읽기 제한 시간
+  read_timeout: 10
+
+  # 쿼리 쓰기 제한 시간
+  write_timeout: 10
+
+auth:
+  # local 또는 external
+  mode: local
+
+  # external:
+  #   url: https://example.com
+  #   timeout: 3000
