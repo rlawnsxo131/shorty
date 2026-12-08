@@ -1,21 +1,21 @@
 .Sidebar {
 	position: relative;
+	display: flex;
+	flex-direction: column;
 	width: 200px;
+	border-right: 1px solid var(--gray-3);
 	transition: width 0.2s ease;
 	z-index: var(--z-index-sidebar);
-	/* background: var(--gray-2); */
-
-	&[data-collapsed="true"] {
-		width: 54px;
-	}
 
 	.brand {
 		height: 2.825rem;
 		display: flex;
 		align-items: center;
+		flex-shrink: 0;
 		padding: 0.5rem;
 		gap: 0.25rem;
 
+		/* TODO 이거 글씨 안흔들리게 하는 작업중 */
 		.logo {
 			display: inline-flex;
 			align-items: center;
@@ -31,13 +31,69 @@
 		/* 사이드바 접힐 때(64px) 가로 스크롤 방지 */
 		overflow-x: hidden;
 		overflow-y: auto;
+		height: 100%;
+
+		ul {
+			display: flex;
+			flex-direction: column;
+			li {
+				display: flex;
+				padding: 1rem;
+
+				a {
+					display: flex;
+					align-items: center;
+					gap: 0.5rem;
+
+					svg {
+						flex-shrink: 0;
+					}
+
+					span {
+						white-space: nowrap;
+						overflow: hidden;
+						opacity: 1;
+						transition: opacity 0.15s ease;
+					}
+				}
+			}
+		}
 	}
 
 	.sidebar-trigger {
 		position: absolute;
 		top: 0;
 		right: 0;
-		/* transform: translateX(100%), ; */
-		transform: translate(100%, 25%);
+		/* transform: translateX(100%); */
+		transform: translate(100%, 15%);
+	}
+
+	.footer {
+		display: flex;
+		justify-content: center;
+		padding: 0.5rem;
+		border-top: 1px solid var(--gray-3);
+	}
+
+	&[data-collapsed="true"] {
+		width: 54px;
+
+		.brand {
+			justify-content: center;
+		}
+
+		.sidebar-content {
+			ul {
+				li {
+					a {
+						span {
+							opacity: 0;
+							width: 0;
+							pointer-events: none;
+						}
+					}
+				}
+			}
+		}
 	}
 }

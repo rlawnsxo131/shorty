@@ -1,0 +1,11 @@
+.IconButton {
+	padding: 0.25rem;
+	border-radius: 6px;
+
+	&:hover {
+		background-color: var(--gray-3);
+	}
+	svg {
+		color: var(--gray-12);
+	}
+}

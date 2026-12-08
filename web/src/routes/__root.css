@@ -10,6 +10,7 @@ body,
 	padding: 0;
 }
 
+/* reset 스타일 */
 a {
 	/* 브라우저 기본 파란색/보라색(:visited) 링크 색상 제거 */
 	color: inherit;
@@ -25,4 +26,43 @@ a {
     outline-offset: 2px;
     border-radius: 4px;
   } */
+}
+
+button {
+	appearance: none;
+	-webkit-appearance: none;
+	background: none;
+	border: none;
+	padding: 0;
+	margin: 0;
+	font: inherit;
+	color: inherit;
+	text-align: inherit;
+	line-height: inherit;
+	cursor: pointer;
+	touch-action: manipulation;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+
+	/* 키보드 탐색(Tab) 시에만 포커스 링 유지 (웹 접근성) */
+	&:focus:not(:focus-visible) {
+		outline: none;
+	}
+	/* 비활성화 상태 커서 처리 */
+	&:disabled {
+		cursor: not-allowed; /* 필요에 따라 default로 변경 */
+	}
+}
+
+ul,
+ol {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+li {
+	margin: 0;
+	padding: 0;
 }

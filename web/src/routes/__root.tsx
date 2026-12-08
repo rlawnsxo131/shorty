@@ -16,7 +16,6 @@ import { isAxiosError } from "axios";
 import { useState } from "react";
 import { authQueries } from "#/api/tanstack";
 import { Button } from "#/components/button/Button";
-import styles from "./__root.module.css";
 import { RootLayout } from "./components/root-layout";
 
 type RouterContext = {
@@ -55,17 +54,15 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 function RootComponent() {
 	const { pathname } = useLocation();
 
-	const [collapsed, setCollapsed] = useState(false);
-
 	return (
 		<>
-			<RootLayout
-			// className="dark"
-			>
+			<RootLayout>
 				<RootLayout.Sidebar />
 				<RootLayout.Workspace>
-					<RootLayout.Header>header</RootLayout.Header>
-					<RootLayout.Main>main</RootLayout.Main>
+					<RootLayout.Header />
+					<RootLayout.Main>
+						<Outlet />
+					</RootLayout.Main>
 				</RootLayout.Workspace>
 			</RootLayout>
 			<TanStackDevtools

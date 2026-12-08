@@ -1,36 +1,50 @@
 import { Link } from "@tanstack/react-router";
-import { type ComponentProps, useState } from "react";
-import { Button } from "#/components/button/Button";
+import { ChartColumn, Link as LinkIcon, Moon } from "lucide-react";
+import type { ComponentProps } from "react";
+import { IconButton } from "#/components/icon-button";
+import { useRootLayoutState } from "../context";
 import styles from "./index.module.css";
 
 export type SidebarProps = ComponentProps<"aside">;
 
 export function Sidebar({ children, ...props }: SidebarProps) {
-	const [collapsed, setCollapsed] = useState(false);
+	const { sidebarCollapsed } = useRootLayoutState();
 
 	return (
-		<aside className={styles.Sidebar} {...props} data-collapsed={collapsed}>
-			{/* 여기 작업중이었음 */}
-			<div className={styles.brand}>
+		<aside
+			className={styles.Sidebar}
+			{...props}
+			data-collapsed={sidebarCollapsed}
+		>
+			{/* @TODO 여기 작업중이었음 */}
+			<div className={styles.brand} data-collapsed={sidebarCollapsed}>
 				<Link className={styles.logo} to="/">
-					Shorty
+					{sidebarCollapsed ? "Sh" : "Shorty"}
 				</Link>
 			</div>
 			<div className={styles["sidebar-content"]}>
 				{/* 여기에 nav ul 로 링크 */}
 				<ul>
-					<li>1234567</li>
+					<li>
+						<Link to="/link">
+							<LinkIcon />
+							<span data-collapsed={sidebarCollapsed}>링크</span>
+						</Link>
+					</li>
+					<li>
+						<Link to="/">
+							<ChartColumn />
+							<span data-collapsed={sidebarCollapsed}>통계</span>
+						</Link>
+					</li>
 				</ul>
 				{children}
 			</div>
-
-			{/* 이 트리거를 이쁘게 만들자 */}
-			<Button
-				className={styles["sidebar-trigger"]}
-				onClick={() => setCollapsed((prev) => !prev)}
-			>
-				click
-			</Button>
+			<div className={styles.footer}>
+				<IconButton>
+					<Moon />
+				</IconButton>
+			</div>
 		</aside>
 	);
 }
