@@ -11,16 +11,16 @@ import (
 
 // @TODO yaml 에서 입력 받도록
 func main() {
-	err := tz.SetDefault("Asia/Seoul")
-	if err != nil {
-		panic(err)
+	if err := tz.SetDefault("Asia/Seoul"); err != nil {
+		slog.Error("tz.SetDefault error", slog.Any("err", err))
+		os.Exit(1)
 	}
 	logger.SetDefault(slog.LevelDebug)
 
 	app, err := admin.New()
 	if err != nil {
 		slog.Error("admin.New error", slog.Any("err", err))
-		panic(err)
+		os.Exit(1)
 	}
 
 	err = app.Run()
