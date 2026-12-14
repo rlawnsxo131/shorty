@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"net"
 	"net/http"
 	"os/signal"
 	"syscall"
@@ -97,14 +98,27 @@ func (s *Server) Run(doShutdown func(ctx context.Context)) error {
 
 		// 타임아웃이나 취소로 정상 종료에 실패했으므로 열려있는 소켓 강제 종료
 		// 대부분 여기까지 내려온다면, 이미 닫힌 소켓을 또 닫으려할때 net.ErrClosed 발생
-		_ = s.Close()
+		if err := s.Close(); err != nil && !errors.Is(err, net.ErrClosed) {
+			slog.Warn("failed to force close HTTP server", slog.Any("error", err))
+		}
 	}
 
 	<-serverErrCh
 
 	// 남은 타임아웃 시간 내에서 DB 등 외부 리소스 정리
+	// 단, 이미 만료되었거나 남은 시간이 5초 미만이면 최소 5초 보장
 	if doShutdown != nil {
-		doShutdown(shutdownCtx)
+		var cleanupCtx context.Context
+
+		if deadline, ok := shutdownCtx.Deadline(); ok && time.Until(deadline) >= 5*time.Second {
+			cleanupCtx = shutdownCtx
+		} else {
+			var cleanupCancel context.CancelFunc
+			cleanupCtx, cleanupCancel = context.WithTimeout(context.Background(), 5*time.Second)
+			defer cleanupCancel()
+		}
+
+		doShutdown(cleanupCtx)
 	}
 
 	slog.Info("HTTP server stopped")
