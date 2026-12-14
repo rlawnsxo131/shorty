@@ -29,7 +29,7 @@ func New() (*App, error) {
 	}))
 	r.Use(middleware.Recoverer)
 	r.Use(middleware.CORS(middleware.CorsOptions{
-		AllowedOrigins: []string{"http://localhost:3000"},
+		AllowedOrigins: []string{"http://localhost:8083"},
 		AllowedMethods: []string{
 			http.MethodOptions,
 			http.MethodGet,

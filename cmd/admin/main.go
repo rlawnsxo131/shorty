@@ -6,12 +6,13 @@ import (
 
 	"github.com/rlawnsxo131/shorty/internal/app/admin"
 	"github.com/rlawnsxo131/shorty/internal/infra/logger"
-	"github.com/rlawnsxo131/shorty/internal/infra/timezone"
+	"github.com/rlawnsxo131/shorty/internal/infra/tz"
 )
 
 // @TODO yaml 에서 입력 받도록
 func main() {
-	if err := timezone.SetDefault("Asia/Seoul"); err != nil {
+	err := tz.SetDefault("Asia/Seoul")
+	if err != nil {
 		panic(err)
 	}
 	logger.SetDefault(slog.LevelDebug)
@@ -22,7 +23,8 @@ func main() {
 		panic(err)
 	}
 
-	if err := app.Run(); err != nil {
+	err = app.Run()
+	if err != nil {
 		slog.Error("app.Run error", slog.Any("err", err))
 		os.Exit(1)
 	}

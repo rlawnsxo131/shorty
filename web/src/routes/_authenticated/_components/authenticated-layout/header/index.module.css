@@ -1,0 +1,18 @@
+.Header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 0.5rem;
+	height: 2.825rem;
+
+	.sidebar-trigger {
+		padding: 0.25rem;
+		svg {
+			color: var(--gray-12);
+		}
+	}
+
+	.user {
+		margin-right: 0.5rem;
+	}
+}

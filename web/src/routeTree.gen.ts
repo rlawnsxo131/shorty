@@ -9,91 +9,113 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
-import { Route as LinkIndexRouteImport } from './routes/link/index'
+import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
+import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
 import { Route as LoginIndexRouteImport } from './routes/login/index'
-import { Route as MasterIndexRouteImport } from './routes/master/index'
-import { Route as LinkIdIndexRouteImport } from './routes/link/$id/index'
+import { Route as AuthenticatedLinkIndexRouteImport } from './routes/_authenticated/link/index'
+import { Route as AuthenticatedMasterIndexRouteImport } from './routes/_authenticated/master/index'
+import { Route as AuthenticatedStatsIndexRouteImport } from './routes/_authenticated/stats/index'
+import { Route as AuthenticatedLinkIdIndexRouteImport } from './routes/_authenticated/link/$id/index'
 
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const AuthenticatedRoute = AuthenticatedRouteImport.update({
+  id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
-const LinkIndexRoute = LinkIndexRouteImport.update({
-  id: '/link/',
-  path: '/link/',
-  getParentRoute: () => rootRouteImport,
+const AuthenticatedIndexRoute = AuthenticatedIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AuthenticatedRoute,
 } as any)
 const LoginIndexRoute = LoginIndexRouteImport.update({
   id: '/login/',
   path: '/login/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const MasterIndexRoute = MasterIndexRouteImport.update({
-  id: '/master/',
-  path: '/master/',
-  getParentRoute: () => rootRouteImport,
+const AuthenticatedLinkIndexRoute = AuthenticatedLinkIndexRouteImport.update({
+  id: '/link/',
+  path: '/link/',
+  getParentRoute: () => AuthenticatedRoute,
 } as any)
-const LinkIdIndexRoute = LinkIdIndexRouteImport.update({
-  id: '/link/$id/',
-  path: '/link/$id/',
-  getParentRoute: () => rootRouteImport,
+const AuthenticatedMasterIndexRoute =
+  AuthenticatedMasterIndexRouteImport.update({
+    id: '/master/',
+    path: '/master/',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedStatsIndexRoute = AuthenticatedStatsIndexRouteImport.update({
+  id: '/stats/',
+  path: '/stats/',
+  getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedLinkIdIndexRoute =
+  AuthenticatedLinkIdIndexRouteImport.update({
+    id: '/link/$id/',
+    path: '/link/$id/',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
-  '/link/': typeof LinkIndexRoute
+  '/': typeof AuthenticatedIndexRoute
   '/login/': typeof LoginIndexRoute
-  '/master/': typeof MasterIndexRoute
-  '/link/$id/': typeof LinkIdIndexRoute
+  '/link/': typeof AuthenticatedLinkIndexRoute
+  '/master/': typeof AuthenticatedMasterIndexRoute
+  '/stats/': typeof AuthenticatedStatsIndexRoute
+  '/link/$id/': typeof AuthenticatedLinkIdIndexRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
-  '/link': typeof LinkIndexRoute
+  '/': typeof AuthenticatedIndexRoute
   '/login': typeof LoginIndexRoute
-  '/master': typeof MasterIndexRoute
-  '/link/$id': typeof LinkIdIndexRoute
+  '/link': typeof AuthenticatedLinkIndexRoute
+  '/master': typeof AuthenticatedMasterIndexRoute
+  '/stats': typeof AuthenticatedStatsIndexRoute
+  '/link/$id': typeof AuthenticatedLinkIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
-  '/link/': typeof LinkIndexRoute
+  '/_authenticated': typeof AuthenticatedRouteWithChildren
+  '/_authenticated/': typeof AuthenticatedIndexRoute
   '/login/': typeof LoginIndexRoute
-  '/master/': typeof MasterIndexRoute
-  '/link/$id/': typeof LinkIdIndexRoute
+  '/_authenticated/link/': typeof AuthenticatedLinkIndexRoute
+  '/_authenticated/master/': typeof AuthenticatedMasterIndexRoute
+  '/_authenticated/stats/': typeof AuthenticatedStatsIndexRoute
+  '/_authenticated/link/$id/': typeof AuthenticatedLinkIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/link/' | '/login/' | '/master/' | '/link/$id/'
+  fullPaths: '/' | '/login/' | '/link/' | '/master/' | '/stats/' | '/link/$id/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/link' | '/login' | '/master' | '/link/$id'
-  id: '__root__' | '/' | '/link/' | '/login/' | '/master/' | '/link/$id/'
+  to: '/' | '/login' | '/link' | '/master' | '/stats' | '/link/$id'
+  id:
+    | '__root__'
+    | '/_authenticated'
+    | '/_authenticated/'
+    | '/login/'
+    | '/_authenticated/link/'
+    | '/_authenticated/master/'
+    | '/_authenticated/stats/'
+    | '/_authenticated/link/$id/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
-  LinkIndexRoute: typeof LinkIndexRoute
+  AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
   LoginIndexRoute: typeof LoginIndexRoute
-  MasterIndexRoute: typeof MasterIndexRoute
-  LinkIdIndexRoute: typeof LinkIdIndexRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
-      path: '/'
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
       fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+      preLoaderRoute: typeof AuthenticatedRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/link/': {
-      id: '/link/'
-      path: '/link'
-      fullPath: '/link/'
-      preLoaderRoute: typeof LinkIndexRouteImport
-      parentRoute: typeof rootRouteImport
+    '/_authenticated/': {
+      id: '/_authenticated/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedIndexRouteImport
+      parentRoute: typeof AuthenticatedRoute
     }
     '/login/': {
       id: '/login/'
@@ -102,29 +124,60 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/master/': {
-      id: '/master/'
+    '/_authenticated/link/': {
+      id: '/_authenticated/link/'
+      path: '/link'
+      fullPath: '/link/'
+      preLoaderRoute: typeof AuthenticatedLinkIndexRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/master/': {
+      id: '/_authenticated/master/'
       path: '/master'
       fullPath: '/master/'
-      preLoaderRoute: typeof MasterIndexRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedMasterIndexRouteImport
+      parentRoute: typeof AuthenticatedRoute
     }
-    '/link/$id/': {
-      id: '/link/$id/'
+    '/_authenticated/stats/': {
+      id: '/_authenticated/stats/'
+      path: '/stats'
+      fullPath: '/stats/'
+      preLoaderRoute: typeof AuthenticatedStatsIndexRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/link/$id/': {
+      id: '/_authenticated/link/$id/'
       path: '/link/$id'
       fullPath: '/link/$id/'
-      preLoaderRoute: typeof LinkIdIndexRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedLinkIdIndexRouteImport
+      parentRoute: typeof AuthenticatedRoute
     }
   }
 }
 
+interface AuthenticatedRouteChildren {
+  AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
+  AuthenticatedLinkIndexRoute: typeof AuthenticatedLinkIndexRoute
+  AuthenticatedMasterIndexRoute: typeof AuthenticatedMasterIndexRoute
+  AuthenticatedStatsIndexRoute: typeof AuthenticatedStatsIndexRoute
+  AuthenticatedLinkIdIndexRoute: typeof AuthenticatedLinkIdIndexRoute
+}
+
+const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
+  AuthenticatedIndexRoute: AuthenticatedIndexRoute,
+  AuthenticatedLinkIndexRoute: AuthenticatedLinkIndexRoute,
+  AuthenticatedMasterIndexRoute: AuthenticatedMasterIndexRoute,
+  AuthenticatedStatsIndexRoute: AuthenticatedStatsIndexRoute,
+  AuthenticatedLinkIdIndexRoute: AuthenticatedLinkIdIndexRoute,
+}
+
+const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
+  AuthenticatedRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
-  LinkIndexRoute: LinkIndexRoute,
+  AuthenticatedRoute: AuthenticatedRouteWithChildren,
   LoginIndexRoute: LoginIndexRoute,
-  MasterIndexRoute: MasterIndexRoute,
-  LinkIdIndexRoute: LinkIdIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -1,0 +1,12 @@
+.Login {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	height: 100%;
+	border: 1px solid black;
+
+	.form {
+		display: flex;
+		flex-direction: column;
+	}
+}
