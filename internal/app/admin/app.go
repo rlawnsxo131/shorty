@@ -9,7 +9,6 @@ import (
 	"github.com/rlawnsxo131/shorty/internal/app/admin/internal/handler"
 	"github.com/rlawnsxo131/shorty/internal/infra/httpx"
 	"github.com/rlawnsxo131/shorty/internal/infra/httpx/middleware"
-	"github.com/rlawnsxo131/shorty/internal/infra/mysql"
 )
 
 type App struct {
@@ -73,15 +72,10 @@ func New() (*App, error) {
 		r.Mount(linkHandler.Path(), linkHandler.Router())
 	})
 
-	db, err := mysql.New()
-	if err != nil {
-		return nil, err
-	}
 	srv := httpx.NewServer(r, "8081")
 
 	app := App{
 		srv: srv,
-		db:  db,
 	}
 
 	return &app, nil

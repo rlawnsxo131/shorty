@@ -22,7 +22,7 @@ func NewServer(handler http.Handler, port string) *Server {
 	errorLogger.SetPrefix("[SVR_ERR] ")
 
 	srv := &http.Server{
-		Addr: fmt.Sprintf("%s:%s", "0.0.0.0", port),
+		Addr: net.JoinHostPort("", port),
 
 		// 응답 데이터 전송 최대 시간
 		WriteTimeout: 15 * time.Second,
