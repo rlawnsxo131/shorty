@@ -26,6 +26,9 @@ func New(opts Options) *slog.Logger {
 }
 
 func SetDefault(lv slog.Leveler) {
+	// logrotate 를 위한 multiWriter 필요시
+	// multiWriter := io.MultiWriter(os.Stdout, rotateWriter)
+
 	slog.SetDefault(
 		slog.New(
 			slog.NewJSONHandler(
@@ -37,8 +40,6 @@ func SetDefault(lv slog.Leveler) {
 }
 
 func newDefaultHandlerOptions(lv slog.Leveler) *slog.HandlerOptions {
-	// multiWriter := io.MultiWriter(os.Stdout, rotateWriter)
-
 	opts := slog.HandlerOptions{
 		Level: lv,
 		ReplaceAttr: func(groups []string, a slog.Attr) slog.Attr {
