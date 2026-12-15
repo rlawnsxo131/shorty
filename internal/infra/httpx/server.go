@@ -79,11 +79,11 @@ func (s *Server) Run(doShutdown func(ctx context.Context)) error {
 		slog.Info("shutdown signal received, shutting down HTTP server...")
 	}
 
-	shutdownCtx, cancel := context.WithTimeout(
+	shutdownCtx, shutdownCtxCancel := context.WithTimeout(
 		context.Background(),
 		30*time.Second,
 	)
-	defer cancel()
+	defer shutdownCtxCancel()
 
 	shutdownErr := s.Shutdown(shutdownCtx)
 	if shutdownErr != nil {
