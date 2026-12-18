@@ -12,15 +12,16 @@ import (
 )
 
 type App struct {
-	db  *sql.DB
-	srv *httpx.Server
+	db           *sql.DB
+	apiServer    *httpx.Server
+	metricServer *httpx.Server
 }
 
 func New() (*App, error) {
 	r := chi.NewRouter()
 
 	// middleware
-	r.Use(middleware.TraceId)
+	r.Use(middleware.TraceID)
 	r.Use(middleware.ClientIP(middleware.ClientIPOptions{
 		TrustIPs: []string{"127.0.0.1/32", "::1/128"},
 	}))
@@ -72,17 +73,36 @@ func New() (*App, error) {
 		r.Mount(linkHandler.Path(), linkHandler.Router())
 	})
 
-	srv := httpx.NewServer(r, "8081")
+	apiServer := httpx.NewServer(r, "8081")
+	// metrics := telemetry.NewMetrics()
+	// metricServer := httpx.NewServer(metrics.Handler(), "9090")
 
 	app := App{
-		srv: srv,
+		apiServer: apiServer,
+		// metricServer: metricServer,
 	}
 
 	return &app, nil
 }
 
 func (a *App) Run() error {
-	err := a.srv.Run(func(ctx context.Context) {
+	// errCh := make(chan error, 2)
+
+	// go func() { errCh <- a.metricServer.Run(nil) }()
+	// go func() {
+	// 	errCh <- a.apiServer.Run(func(ctx context.Context) {
+	// 		// if err := a.db.Close(); err != nil {
+	// 		// 	slog.Error("db close error", slog.Any("err", err))
+	// 		// }
+	// 	})
+	// }()
+
+	// if err := <-errCh; err != nil {
+	// 	return err
+	// }
+	// return <-errCh
+
+	err := a.apiServer.Run(func(ctx context.Context) {
 		// if err := a.db.Close(); err != nil {
 		// 	slog.Error("db close error", slog.Any("err", err))
 		// }

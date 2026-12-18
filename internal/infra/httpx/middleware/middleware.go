@@ -16,7 +16,7 @@ func (k *contextKey) String() string {
 }
 
 // example usage
-// r.Use(middleware.TraceId)
+// r.Use(middleware.TraceID)
 // r.Use(middleware.ClientIP(
 // "127.0.0.1/32", // 로컬 개발 환경용 루프백 (IPv4)
 // "::1/128",      // 로컬 개발 환경용 루프백 (IPv6)
