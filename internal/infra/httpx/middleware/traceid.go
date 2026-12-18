@@ -14,16 +14,16 @@ func TraceID(next http.Handler) http.Handler {
 		traceID := uuid.Must(uuid.NewV7()).String()
 
 		w.Header().Set("X-Trace-ID", traceID)
-		next.ServeHTTP(w, withTraceId(r, traceID))
+		next.ServeHTTP(w, withTraceID(r, traceID))
 	})
 }
 
-func withTraceId(r *http.Request, traceID string) *http.Request {
+func withTraceID(r *http.Request, traceID string) *http.Request {
 	r = r.WithContext(context.WithValue(r.Context(), _traceIDCtxKey, traceID))
 	return r
 }
 
-func GetTraceId(ctx context.Context) string {
+func GetTraceID(ctx context.Context) string {
 	if traceID, _ := ctx.Value(_traceIDCtxKey).(string); traceID != "" {
 		return traceID
 	}

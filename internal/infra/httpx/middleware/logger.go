@@ -75,7 +75,7 @@ func (e *LogEntry) write(start time.Time) {
 	attrs := make([]slog.Attr, 0, 8+len(e.extra))
 
 	attrs = append(attrs,
-		slog.String("trace_id", GetTraceId(e.r.Context())),
+		slog.String("trace_id", GetTraceID(e.r.Context())),
 		slog.Int("status", e.ww.Status()),
 		slog.String("method", e.r.Method),
 		slog.String("host", e.r.Host),

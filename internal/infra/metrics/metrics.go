@@ -10,8 +10,9 @@ package metrics
 // }
 
 // func NewMetrics() *Metrics {
+// // 커스텀 레지스트리 생성
 // 	reg := prometheus.NewRegistry()
-
+// // 기본 런타임/프로세스 컬렉터 등록
 // 	reg.MustRegister(
 // 		collectors.NewGoCollector(
 // 			collectors.WithGoCollectorRuntimeMetrics(
@@ -22,7 +23,15 @@ package metrics
 // 		),
 // 		collectors.NewProcessCollector(collectors.ProcessCollectorOpts{}),
 // 	)
+// 3. 공식 추천 방식: promauto.With(reg)로 생성과 동시에 커스텀 레지스트리에 등록
+// opsProcessed := promauto.With(reg).NewCounter(prometheus.CounterOpts{
+// 	Name: "myapp_processed_ops_total",
+// 	Help: "The total number of processed events",
+// })
 
+// // 4. 메트릭 값 증가
+// opsProcessed.Inc()
+//
 // 	return &Metrics{
 // 		Registry: reg,
 // 	}
