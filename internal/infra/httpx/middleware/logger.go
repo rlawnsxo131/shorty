@@ -4,6 +4,7 @@ import (
 	"context"
 	"log/slog"
 	"net/http"
+	"net/url"
 	"time"
 
 	"github.com/go-chi/chi/v5"
@@ -72,7 +73,12 @@ func (e *LogEntry) write(start time.Time) {
 		return
 	}
 
-	attrs := make([]slog.Attr, 0, 8+len(e.extra))
+	query, err := url.QueryUnescape(e.r.URL.RawQuery)
+	if err != nil {
+		query = e.r.URL.RawQuery
+	}
+
+	attrs := make([]slog.Attr, 0, 10+len(e.extra))
 
 	attrs = append(attrs,
 		slog.String("trace_id", GetTraceID(e.r.Context())),
@@ -80,6 +86,7 @@ func (e *LogEntry) write(start time.Time) {
 		slog.String("method", e.r.Method),
 		slog.String("host", e.r.Host),
 		slog.String("path", e.r.URL.Path),
+		slog.String("query", query),
 		slog.String("client_ip", GetClientIP(e.r)),
 		slog.String("user_agent", e.r.UserAgent()),
 		slog.Int("byte", e.ww.BytesWritten()),
