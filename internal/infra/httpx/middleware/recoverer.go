@@ -4,6 +4,8 @@ import (
 	"log/slog"
 	"net/http"
 	"runtime/debug"
+
+	chi_middleware "github.com/go-chi/chi/v5/middleware"
 )
 
 func Recoverer(next http.Handler) http.Handler {
@@ -15,9 +17,9 @@ func Recoverer(next http.Handler) http.Handler {
 					slog.String("stack", string(debug.Stack())),
 				)
 
-				if entry := GetLogEntry(r.Context()); entry != nil {
-					// 이미 상태 코드가 기록되었거나, 본문(Bytes) 데이터가 나갔거나, Flush 등으로 헤더가 전송된 경우
-					if entry.ww.Status() != 0 || entry.ww.BytesWritten() > 0 {
+				// 이미 상태 코드가 기록되었거나, 본문(Bytes) 데이터가 나갔거나, Flush 등으로 헤더가 전송된 경우
+				if ww, ok := w.(chi_middleware.WrapResponseWriter); ok {
+					if ww.Status() != 0 || ww.BytesWritten() > 0 {
 						return
 					}
 				}
