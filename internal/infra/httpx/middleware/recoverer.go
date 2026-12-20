@@ -13,7 +13,7 @@ func Recoverer(next http.Handler) http.Handler {
 		defer func() {
 			if err := recover(); err != nil {
 				slog.ErrorContext(r.Context(), "server crash(panic) recovered",
-					slog.String("trace_id", GetTraceID(r.Context())),
+					slog.String("request_id", GetRequestID(r.Context())),
 					slog.Any("error", err),
 					slog.String("stack", string(debug.Stack())),
 				)

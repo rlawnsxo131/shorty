@@ -16,6 +16,7 @@ type Metrics struct {
 	Registry *prometheus.Registry
 
 	httpRequestDuration *prometheus.HistogramVec
+	httpResponseSize    *prometheus.HistogramVec
 
 	// 라벨이 필요 없는 단일 지표에는 더 효율적(vector 사용안함)
 	// ex) 서버 전체 동시 요청 수, 현재 연결된 웹소켓 총수, 메모리 캐시 크기 등 라벨 없이 단일 숫자 하나만 추적할 때
@@ -55,6 +56,15 @@ func New() *Metrics {
 			},
 			[]string{"method", "route", "status"}, // 라벨 정의
 		),
+		httpResponseSize: factory.NewHistogramVec(
+			prometheus.HistogramOpts{
+				Name: "http_response_size_bytes",
+				Help: "Size of HTTP responses in bytes",
+				// 100B ~ 10MB 범위 (100B, 1KB, 10KB, 100KB, 1MB, 10MB)
+				Buckets: prometheus.ExponentialBuckets(100, 10, 6),
+			},
+			[]string{"method", "route", "status"},
+		),
 		// 현재 처리중인 http 요청 개수
 		httpRequestsInFlight: factory.NewGauge(
 			prometheus.GaugeOpts{
@@ -74,10 +84,22 @@ func (m *Metrics) DecHTTPInFlight() {
 }
 
 // DurationObserver 인터페이스 구현 (httpx.Duration 미들웨어용)
-func (m *Metrics) ObserveHTTPRequest(method, route, status string, d time.Duration) {
+type HTTPRequestObservation struct {
+	Method   string
+	Route    string
+	Status   string
+	Duration time.Duration
+	Bytes    int
+}
+
+func (m *Metrics) ObserveHTTPRequest(obs HTTPRequestObservation) {
 	m.httpRequestDuration.
-		WithLabelValues(method, route, status).
-		Observe(d.Seconds())
+		WithLabelValues(obs.Method, obs.Route, obs.Status).
+		Observe(obs.Duration.Seconds())
+
+	m.httpResponseSize.
+		WithLabelValues(obs.Method, obs.Route, obs.Status).
+		Observe(float64(obs.Bytes))
 }
 
 // DB 커넥션 풀 메트릭 등록

@@ -5,6 +5,7 @@ app:
 
 http:
   # 응답 데이터 전송 최대 시간
+  # http 핸들러타임아웃(middleware.Timeout 보다 커야 안정적) @TODO -> 이것도 옵션으로 받을까?
   write_timeout: 15
 
   # 요청 헤더를 읽는 최대 시간

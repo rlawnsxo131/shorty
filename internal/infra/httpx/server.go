@@ -45,9 +45,9 @@ func NewServer(handler http.Handler, port string) *Server {
 	}
 }
 
-func (s *Server) Run(doShutdown func(ctx context.Context)) error {
+func (s *Server) Run(ctx context.Context, doShutdown func(ctx context.Context)) error {
 	sigCtx, sigCtxStop := signal.NotifyContext(
-		context.Background(),
+		ctx,
 		syscall.SIGINT,
 		syscall.SIGTERM,
 		syscall.SIGQUIT,

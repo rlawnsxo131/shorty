@@ -30,20 +30,20 @@ func wrapResponseWriter(w http.ResponseWriter, protoMajor int) chi_middleware.Wr
 }
 
 // example usage
-// r.Use(middleware.TraceID)
+// r.Use(middleware.RequestID)
 // r.Use(middleware.ClientIP(middleware.ClientIPOptions{
 // 	TrustIPs: []string{"127.0.0.1/32", "::1/128"},
 // }))
 // // prometheus 지표 측정
 // r.Use(middleware.InFlight(metrics))
-// r.Use(middleware.Duration(metrics, middleware.DurationOptions{
+// r.Use(middleware.ObserveRequest(metrics, middleware.ObserveRequestOptions{
 // 	IgnorePaths: []string{"/health", "/metrics"},
 // }))
 // r.Use(middleware.Logger(middleware.LoggerOptions{
 // 	IgnorePaths: []string{"/health"},
 // }))
 // r.Use(middleware.CORS(middleware.CorsOptions{
-// 	AllowedOrigins: []string{"http://localhost:8083"},
+// 	AllowedOrigins: []string{"http://localhost:8082"},
 // 	AllowedMethods: []string{
 // 		http.MethodOptions,
 // 		http.MethodGet,
@@ -58,6 +58,7 @@ func wrapResponseWriter(w http.ResponseWriter, protoMajor int) chi_middleware.Wr
 // 	MaxAge:           300,
 // }))
 // r.Use(middleware.COP(middleware.COPOptions{
-// 	TrustedOrigins: []string{"https://localhost:8080", "https://localhost:8081"},
+// 	TrustedOrigins: []string{"https://localhost:8080", "https://localhost:8081", "https://localhost:8082"},
 // }))
 // r.Use(middleware.Recoverer)
+// r.Use(middleware.Timeout(time.Second * 10))

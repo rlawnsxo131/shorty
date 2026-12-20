@@ -6,17 +6,18 @@ import (
 	"time"
 
 	"github.com/go-chi/chi/v5"
+	"github.com/rlawnsxo131/shorty/internal/infra/metrics"
 )
 
-type DurationObserver interface {
-	ObserveHTTPRequest(method, route, status string, d time.Duration)
+type RequestObserver interface {
+	ObserveHTTPRequest(obs metrics.HTTPRequestObservation)
 }
 
-type DurationOptions struct {
+type ObserveRequestOptions struct {
 	IgnorePaths []string
 }
 
-func Duration(observer DurationObserver, opts DurationOptions) func(next http.Handler) http.Handler {
+func ObserveRequest(observer RequestObserver, opts ObserveRequestOptions) func(next http.Handler) http.Handler {
 	ignoreMap := make(map[string]struct{}, len(opts.IgnorePaths))
 	for _, p := range opts.IgnorePaths {
 		ignoreMap[p] = struct{}{}
@@ -58,10 +59,13 @@ func Duration(observer DurationObserver, opts DurationOptions) func(next http.Ha
 				}
 
 				observer.ObserveHTTPRequest(
-					normalizeMethod(r.Method),
-					route,
-					statusToString(status),
-					time.Since(start),
+					metrics.HTTPRequestObservation{
+						Method:   normalizeMethod(r.Method),
+						Route:    route,
+						Status:   statusToString(status),
+						Duration: time.Since(start),
+						Bytes:    ww.BytesWritten(),
+					},
 				)
 			}()
 
