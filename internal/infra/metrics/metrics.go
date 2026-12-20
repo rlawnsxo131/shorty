@@ -90,7 +90,9 @@ func (m *Metrics) Handler() http.Handler {
 	mux.Handle("/metrics", promhttp.HandlerFor(
 		m.Registry,
 		promhttp.HandlerOpts{
-			EnableOpenMetrics: true,
+			EnableOpenMetrics:   true,
+			Timeout:             5 * time.Second, // 수집 시간 제한
+			MaxRequestsInFlight: 5,               // 동시 스크래핑 개수 제한
 		},
 	))
 	return mux
