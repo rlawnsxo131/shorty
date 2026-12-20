@@ -83,7 +83,7 @@ func (m *Metrics) DecHTTPInFlight() {
 	m.httpRequestsInFlight.Dec()
 }
 
-// DurationObserver 인터페이스 구현 (httpx.Duration 미들웨어용)
+// RequestObserver 인터페이스 구현 (httpx.ObserveRequest 미들웨어용)
 type HTTPRequestObservation struct {
 	Method   string
 	Route    string
