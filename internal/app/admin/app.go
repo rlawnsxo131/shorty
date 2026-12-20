@@ -42,7 +42,7 @@ func New() (*App, error) {
 		IgnorePaths: []string{"/health"},
 	}))
 	r.Use(middleware.CORS(middleware.CorsOptions{
-		AllowedOrigins: []string{"http://localhost:8083"},
+		AllowedOrigins: []string{"http://localhost:8082"},
 		AllowedMethods: []string{
 			http.MethodOptions,
 			http.MethodGet,
@@ -57,7 +57,7 @@ func New() (*App, error) {
 		MaxAge:           300,
 	}))
 	r.Use(middleware.COP(middleware.COPOptions{
-		TrustedOrigins: []string{"https://localhost:8080", "https://localhost:8081"},
+		TrustedOrigins: []string{"https://localhost:8080", "https://localhost:8081", "https://localhost:8082"},
 	}))
 	r.Use(middleware.Recoverer)
 
@@ -101,7 +101,9 @@ func New() (*App, error) {
 func (a *App) Run() error {
 	errCh := make(chan error, 2)
 
-	go func() { errCh <- a.metricServer.Run(nil) }()
+	go func() {
+		errCh <- a.metricServer.Run(nil)
+	}()
 	go func() {
 		errCh <- a.apiServer.Run(func(ctx context.Context) {
 			// if err := a.db.Close(); err != nil {

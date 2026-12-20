@@ -6,7 +6,7 @@
 		"#/*": "./src/*"
 	},
 	"scripts": {
-		"dev": "vite dev --port 8083",
+		"dev": "vite dev --port 8082",
 		"generate-routes": "tsr generate",
 		"build": "vite build",
 		"preview": "vite preview",

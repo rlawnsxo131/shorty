@@ -1,13 +1,13 @@
 import { CircleUser, GripVertical } from "lucide-react";
 import type { ComponentProps } from "react";
 import { IconButton } from "#/components/icon-button";
-import { useRootLayoutAction } from "../context";
+import { useAuthenticatedLayoutAction } from "../context";
 import styles from "./index.module.css";
 
 type HeaderProps = ComponentProps<"header">;
 
 export function Header({ children, ...props }: HeaderProps) {
-	const { toggleSidebar } = useRootLayoutAction();
+	const { toggleSidebar } = useAuthenticatedLayoutAction();
 
 	return (
 		<header className={styles.Header} {...props}>

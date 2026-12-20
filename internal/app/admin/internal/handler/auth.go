@@ -22,8 +22,8 @@ func (a *Auth) Router() chi.Router {
 	r := chi.NewRouter()
 
 	r.Get("/me", func(w http.ResponseWriter, r *http.Request) {
-		// w.WriteHeader(http.StatusOK)
-		w.WriteHeader(http.StatusUnauthorized)
+		w.WriteHeader(http.StatusOK)
+		// w.WriteHeader(http.StatusUnauthorized)
 		w.Header().Set("Content-Type", "application/json")
 		w.Write([]byte(`{"me": "john"}`))
 	})

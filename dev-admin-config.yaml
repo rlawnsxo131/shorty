@@ -48,6 +48,8 @@ mysql:
   # 쿼리 쓰기 제한 시간
   write_timeout: 10
 
+metrics:
+
 auth:
   # local 또는 external
   mode: local

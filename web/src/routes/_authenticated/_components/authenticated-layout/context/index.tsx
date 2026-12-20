@@ -24,7 +24,9 @@ export function ContextProvider({ children }: { children: React.ReactNode }) {
 export function useAuthenticatedLayoutState() {
 	const context = useContext(StateContext);
 	if (!context) {
-		throw new Error("useRootLayoutState must be used within a ContextProvider");
+		throw new Error(
+			"useAuthenticatedLayoutState must be used within a ContextProvider",
+		);
 	}
 	return context;
 }
@@ -33,7 +35,7 @@ export function useAuthenticatedLayoutAction() {
 	const context = useContext(ActionContext);
 	if (!context) {
 		throw new Error(
-			"useRootLayoutAction must be used within a ContextProvider",
+			"useAuthenticatedLayoutAction must be used within a ContextProvider",
 		);
 	}
 	return context;
