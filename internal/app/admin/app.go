@@ -9,6 +9,7 @@ import (
 	"github.com/rlawnsxo131/shorty/internal/app/admin/internal/handler"
 	"github.com/rlawnsxo131/shorty/internal/infra/httpx"
 	"github.com/rlawnsxo131/shorty/internal/infra/httpx/middleware"
+	"github.com/rlawnsxo131/shorty/internal/infra/metrics"
 )
 
 type App struct {
@@ -19,16 +20,27 @@ type App struct {
 
 func New() (*App, error) {
 	r := chi.NewRouter()
+	metrics := metrics.New()
+	// if err := metrics.RegisterDBStats(db, "shorty"); err != nil {
+	// 	_ = db.Close() // 등록 실패 시 이미 열린 DB 커넥션 정리
+	// 	return nil, err
+	// }
 
 	// middleware
 	r.Use(middleware.TraceID)
 	r.Use(middleware.ClientIP(middleware.ClientIPOptions{
 		TrustIPs: []string{"127.0.0.1/32", "::1/128"},
 	}))
+
+	// prometheus 지표 측정
+	r.Use(middleware.InFlight(metrics))
+	r.Use(middleware.Duration(metrics, middleware.DurationOptions{
+		IgnorePaths: []string{"/health", "/metrics"},
+	}))
+
 	r.Use(middleware.Logger(middleware.LoggerOptions{
 		IgnorePaths: []string{"/health"},
 	}))
-	r.Use(middleware.Recoverer)
 	r.Use(middleware.CORS(middleware.CorsOptions{
 		AllowedOrigins: []string{"http://localhost:8083"},
 		AllowedMethods: []string{
@@ -47,6 +59,7 @@ func New() (*App, error) {
 	r.Use(middleware.COP(middleware.COPOptions{
 		TrustedOrigins: []string{"https://localhost:8080", "https://localhost:8081"},
 	}))
+	r.Use(middleware.Recoverer)
 
 	// default NotFound, NotAllowed handler
 	r.NotFound(func(w http.ResponseWriter, r *http.Request) {
@@ -74,38 +87,31 @@ func New() (*App, error) {
 	})
 
 	apiServer := httpx.NewServer(r, "8081")
-	// metrics := telemetry.NewMetrics()
-	// metricServer := httpx.NewServer(metrics.Handler(), "9090")
+	// @TODO 차후 외부에 오픈된 api 에서도 접근을 허용해야 한다면 apiServer 에서 제공가능하도록 작업 필요
+	metricServer := httpx.NewServer(metrics.Handler(), "9090")
 
 	app := App{
-		apiServer: apiServer,
-		// metricServer: metricServer,
+		apiServer:    apiServer,
+		metricServer: metricServer,
 	}
 
 	return &app, nil
 }
 
 func (a *App) Run() error {
-	// errCh := make(chan error, 2)
+	errCh := make(chan error, 2)
 
-	// go func() { errCh <- a.metricServer.Run(nil) }()
-	// go func() {
-	// 	errCh <- a.apiServer.Run(func(ctx context.Context) {
-	// 		// if err := a.db.Close(); err != nil {
-	// 		// 	slog.Error("db close error", slog.Any("err", err))
-	// 		// }
-	// 	})
-	// }()
+	go func() { errCh <- a.metricServer.Run(nil) }()
+	go func() {
+		errCh <- a.apiServer.Run(func(ctx context.Context) {
+			// if err := a.db.Close(); err != nil {
+			// 	slog.Error("db close error", slog.Any("err", err))
+			// }
+		})
+	}()
 
-	// if err := <-errCh; err != nil {
-	// 	return err
-	// }
-	// return <-errCh
-
-	err := a.apiServer.Run(func(ctx context.Context) {
-		// if err := a.db.Close(); err != nil {
-		// 	slog.Error("db close error", slog.Any("err", err))
-		// }
-	})
-	return err
+	if err := <-errCh; err != nil {
+		return err
+	}
+	return <-errCh
 }

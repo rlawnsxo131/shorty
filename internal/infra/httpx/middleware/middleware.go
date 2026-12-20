@@ -1,6 +1,12 @@
 package middleware
 
-const _middlewarePrefix = "internal/infra/server/middleware"
+import (
+	"net/http"
+
+	chi_middleware "github.com/go-chi/chi/v5/middleware"
+)
+
+const _middlewareCtxPrefix = "internal/infra/httpx/middleware"
 
 type contextKey struct {
 	prefix string
@@ -8,11 +14,19 @@ type contextKey struct {
 }
 
 func newContextKey(name string) *contextKey {
-	return &contextKey{_middlewarePrefix, name}
+	return &contextKey{_middlewareCtxPrefix, name}
 }
 
 func (k *contextKey) String() string {
 	return k.prefix + ":" + k.name
+}
+
+// chi 의 NewWrapResponseWriter 중복을 막는다
+func wrapResponseWriter(w http.ResponseWriter, protoMajor int) chi_middleware.WrapResponseWriter {
+	if ww, ok := w.(chi_middleware.WrapResponseWriter); ok {
+		return ww
+	}
+	return chi_middleware.NewWrapResponseWriter(w, protoMajor)
 }
 
 // example usage
@@ -28,7 +42,6 @@ func (k *contextKey) String() string {
 // r.Use(middleware.Logger(middleware.LoggerOptions{
 // IgnorePaths: []string{"/health"},
 // }))
-// r.Use(middleware.Recoverer)
 // r.Use(middleware.CORS(middleware.CorsOptions{
 // AllowedOrigins: []string{"https://localhost:*"},
 // AllowedMethods: []string{
@@ -47,3 +60,4 @@ func (k *contextKey) String() string {
 // r.Use(middleware.COP(&middleware.COPOptions{
 // TrustedOrigins: []string{"https://localhost:8080", "https://localhost:8081"},
 // }))
+// r.Use(middleware.Recoverer)

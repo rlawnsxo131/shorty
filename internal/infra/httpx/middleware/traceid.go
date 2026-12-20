@@ -24,8 +24,6 @@ func withTraceID(r *http.Request, traceID string) *http.Request {
 }
 
 func GetTraceID(ctx context.Context) string {
-	if traceID, _ := ctx.Value(_traceIDCtxKey).(string); traceID != "" {
-		return traceID
-	}
-	return ""
+	traceID, _ := ctx.Value(_traceIDCtxKey).(string)
+	return traceID
 }

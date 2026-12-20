@@ -1,53 +1,97 @@
 package metrics
 
-// import (
-// 	"net/http"
-// 	"regexp"
-// )
+import (
+	"database/sql"
+	"net/http"
+	"regexp"
+	"time"
 
-// type Metrics struct {
-// 	Registry *prometheus.Registry
-// }
+	"github.com/prometheus/client_golang/prometheus"
+	"github.com/prometheus/client_golang/prometheus/collectors"
+	"github.com/prometheus/client_golang/prometheus/promauto"
+	"github.com/prometheus/client_golang/prometheus/promhttp"
+)
 
-// func NewMetrics() *Metrics {
-// // 커스텀 레지스트리 생성
-// 	reg := prometheus.NewRegistry()
-// // 기본 런타임/프로세스 컬렉터 등록
-// 	reg.MustRegister(
-// 		collectors.NewGoCollector(
-// 			collectors.WithGoCollectorRuntimeMetrics(
-// 				collectors.GoRuntimeMetricsRule{
-// 					Matcher: regexp.MustCompile(`^(/sched/latencies:seconds|/sync/mutex/wait/total:seconds)$`),
-// 				},
-// 			),
-// 		),
-// 		collectors.NewProcessCollector(collectors.ProcessCollectorOpts{}),
-// 	)
-// 3. 공식 추천 방식: promauto.With(reg)로 생성과 동시에 커스텀 레지스트리에 등록
-// opsProcessed := promauto.With(reg).NewCounter(prometheus.CounterOpts{
-// 	Name: "myapp_processed_ops_total",
-// 	Help: "The total number of processed events",
-// })
+type Metrics struct {
+	Registry *prometheus.Registry
 
-// // 4. 메트릭 값 증가
-// opsProcessed.Inc()
-//
-// 	return &Metrics{
-// 		Registry: reg,
-// 	}
-// }
+	httpRequestDuration *prometheus.HistogramVec
 
-// func (m *Metrics) Handler() http.Handler {
-// 	mux := http.NewServeMux()
-// 	mux.Handle("/metrics", promhttp.HandlerFor(
-// 		m.Registry,
-// 		promhttp.HandlerOpts{
-// 			EnableOpenMetrics: true,
-// 		},
-// 	))
-// 	return mux
-// }
+	// 라벨이 필요 없는 단일 지표에는 더 효율적(vector 사용안함)
+	// ex) 서버 전체 동시 요청 수, 현재 연결된 웹소켓 총수, 메모리 캐시 크기 등 라벨 없이 단일 숫자 하나만 추적할 때
+	httpRequestsInFlight prometheus.Gauge
+}
 
-// 쓸땐?
-// metrics := telemetry.NewMetrics()
-// metricSrv := httpx.NewServer(metrics.Handler(), "9090")
+func New() *Metrics {
+	// 커스텀 레지스트리 생성
+	reg := prometheus.NewRegistry()
+
+	// 기본 런타임/프로세스 컬렉터 등록
+	reg.MustRegister(
+		collectors.NewGoCollector(
+			collectors.WithGoCollectorRuntimeMetrics(
+				collectors.MetricsScheduler, // /sched/latencies:seconds, /sched/goroutines:goroutines 등 포함
+				collectors.MetricsMemory,    // /memory/classes/heap/* 세부 메모리 지표 포함
+				collectors.MetricsGC,        // /gc/cycles/*, /gc/limiter/* 등 GC 핵심 지표 포함
+				collectors.GoRuntimeMetricsRule{
+					// 프리셋에 빠진 뮤텍스 경합 및 GC CPU 점유율만 명시적으로 추가
+					Matcher: regexp.MustCompile(`^(/sync/mutex/wait/total:seconds|/cpu/classes/gc/total:cpu-seconds)$`),
+				},
+			),
+		),
+		collectors.NewProcessCollector(collectors.ProcessCollectorOpts{}),
+	)
+
+	// 메트릭 객체 생성과 커스텀 레지스트리(reg) 등록(MustRegister)을 한 번에 처리해 주는 팩토리(Factory)를 반환
+	factory := promauto.With(reg)
+
+	return &Metrics{
+		Registry: reg,
+		httpRequestDuration: factory.NewHistogramVec(
+			prometheus.HistogramOpts{
+				Name:    "http_request_duration_seconds",
+				Help:    "Duration of HTTP requests in seconds",
+				Buckets: prometheus.DefBuckets,
+			},
+			[]string{"method", "route", "status"}, // 라벨 정의
+		),
+		// 현재 처리중인 http 요청 개수
+		httpRequestsInFlight: factory.NewGauge(
+			prometheus.GaugeOpts{
+				Name: "http_requests_in_flight",
+				Help: "Current number of HTTP requests being served",
+			},
+		),
+	}
+}
+
+// InFlightTracker 인터페이스 구현 (httpx.InFlight 미들웨어용)
+func (m *Metrics) IncHTTPInFlight() {
+	m.httpRequestsInFlight.Inc()
+}
+func (m *Metrics) DecHTTPInFlight() {
+	m.httpRequestsInFlight.Dec()
+}
+
+// DurationObserver 인터페이스 구현 (httpx.Duration 미들웨어용)
+func (m *Metrics) ObserveHTTPRequest(method, route, status string, d time.Duration) {
+	m.httpRequestDuration.
+		WithLabelValues(method, route, status).
+		Observe(d.Seconds())
+}
+
+// DB 커넥션 풀 메트릭 등록
+func (m *Metrics) RegisterDBStats(db *sql.DB, dbName string) error {
+	return m.Registry.Register(collectors.NewDBStatsCollector(db, dbName))
+}
+
+func (m *Metrics) Handler() http.Handler {
+	mux := http.NewServeMux()
+	mux.Handle("/metrics", promhttp.HandlerFor(
+		m.Registry,
+		promhttp.HandlerOpts{
+			EnableOpenMetrics: true,
+		},
+	))
+	return mux
+}

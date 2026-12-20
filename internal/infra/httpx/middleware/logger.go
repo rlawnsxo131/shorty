@@ -31,7 +31,7 @@ func Logger(opts LoggerOptions) func(next http.Handler) http.Handler {
 
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			ww := chi_middleware.NewWrapResponseWriter(w, r.ProtoMajor)
+			ww := wrapResponseWriter(w, r.ProtoMajor)
 			start := time.Now()
 			entry := &LogEntry{
 				l:  l,
@@ -41,11 +41,11 @@ func Logger(opts LoggerOptions) func(next http.Handler) http.Handler {
 
 			defer func() {
 				// /ping/name 은 로깅하고싶고, /ping/{id} 는 로깅제외 하고싶은 경우를 대비
-				// 1. 실제 요청 경로 일치 여부 확인
+				// 실제 요청 경로 일치 여부 확인
 				if _, ok := ignoreMap[r.URL.Path]; ok {
 					return
 				}
-				// 2. 라우트 패턴(/ping/{id}) 일치 여부 확인
+				// 라우트 패턴(/ping/{id}) 일치 여부 확인
 				if rctx := chi.RouteContext(r.Context()); rctx != nil {
 					if _, ok := ignoreMap[rctx.RoutePattern()]; ok {
 						return
@@ -78,7 +78,13 @@ func (e *LogEntry) write(start time.Time) {
 		query = e.r.URL.RawQuery
 	}
 
-	attrs := make([]slog.Attr, 0, 10+len(e.extra))
+	var routePattern string
+	rctx := chi.RouteContext(e.r.Context())
+	if rctx != nil {
+		routePattern = rctx.RoutePattern()
+	}
+
+	attrs := make([]slog.Attr, 0, 11+len(e.extra))
 
 	attrs = append(attrs,
 		slog.String("trace_id", GetTraceID(e.r.Context())),
@@ -86,6 +92,7 @@ func (e *LogEntry) write(start time.Time) {
 		slog.String("method", e.r.Method),
 		slog.String("host", e.r.Host),
 		slog.String("path", e.r.URL.Path),
+		slog.String("route_pattern", routePattern),
 		slog.String("query", query),
 		slog.String("client_ip", GetClientIP(e.r)),
 		slog.String("user_agent", e.r.UserAgent()),
