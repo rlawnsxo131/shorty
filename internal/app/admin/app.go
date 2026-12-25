@@ -3,6 +3,7 @@ package admin
 import (
 	"context"
 	"database/sql"
+	"log/slog"
 	"net/http"
 	"time"
 
@@ -59,7 +60,7 @@ func New() (*App, error) {
 		MaxAge:           300,
 	}))
 	r.Use(middleware.COP(middleware.COPOptions{
-		TrustedOrigins: []string{"https://localhost:8080", "https://localhost:8081", "https://localhost:8082"},
+		TrustedOrigins: []string{"http://localhost:8082"},
 	}))
 	r.Use(middleware.Recoverer)
 	r.Use(middleware.Timeout(time.Second * 10))
@@ -91,26 +92,39 @@ func New() (*App, error) {
 	return &app, nil
 }
 
-func (a *App) Run() error {
-	// 만약 db 를 쓰는 서버를 하나 더 띄운다면?
-	// defer func() {
-	// 	if err := a.db.Close(); err != nil {
-	// 		slog.Error("db close error", slog.Any("err", err))
-	// 	}
-	// }()
+func (a *App) Run(ctx context.Context) error {
+	g, ctx := errgroup.WithContext(ctx)
 
-	g, ctx := errgroup.WithContext(context.Background())
+	g.Go(func() error { return a.metricServer.Run(ctx) })
+	g.Go(func() error { return a.apiServer.Run(ctx) })
 
-	g.Go(func() error {
-		return a.metricServer.Run(ctx, nil)
-	})
-	g.Go(func() error {
-		return a.apiServer.Run(ctx, func(shutdownCtx context.Context) {
-			// if err := a.db.Close(); err != nil {
-			// 	slog.Error("db close error", slog.Any("err", err))
-			// }
-		})
-	})
+	// 모든 서버가 정상 종료되거나 타임아웃(최대 30초)으로 닫힐 때까지 대기
+	runErr := g.Wait()
 
-	return g.Wait()
+	// 모든 서버가 종료된 후, 독립된 5초 예산을 보장하여 DB 및 공용 리소스 정리
+	cleanupCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+
+	doneChan := make(chan struct{})
+	go func() {
+		defer close(doneChan)
+
+		if a.db != nil {
+			if err := a.db.Close(); err != nil {
+				slog.Error("db close error", slog.Any("err", err))
+			} else {
+				slog.Info("db connection closed")
+			}
+		}
+		// 추후 다른 리소스 추가 시 여기에 역순으로 추가
+	}()
+
+	select {
+	case <-doneChan:
+		slog.Info("all resources closed")
+	case <-cleanupCtx.Done():
+		slog.Warn("resource cleanup timed out after 5s")
+	}
+
+	return runErr
 }

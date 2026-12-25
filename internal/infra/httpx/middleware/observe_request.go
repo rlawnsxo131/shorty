@@ -29,7 +29,6 @@ func ObserveRequest(observer RequestObserver, opts ObserveRequestOptions) func(n
 			ww := wrapResponseWriter(w, r.ProtoMajor)
 
 			defer func() {
-				// /ping/name 은 로깅하고싶고, /ping/{id} 는 로깅제외 하고싶은 경우를 대비
 				// 실제 요청 경로 일치 여부 확인
 				if _, ok := ignoreMap[r.URL.Path]; ok {
 					return

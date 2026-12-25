@@ -9,8 +9,8 @@ import (
 // }
 
 type queryOptions struct {
-	WithLock bool
-	Tx       *sql.Tx
+	UseLock bool
+	Tx      *sql.Tx
 }
 
 // verify-interface-compliance
@@ -23,13 +23,13 @@ func (f QueryOptionFn) apply(o *queryOptions) {
 	f(o)
 }
 
-func WithLock() QueryOptionFn {
+func UseLock() QueryOptionFn {
 	return QueryOptionFn(func(o *queryOptions) {
-		o.WithLock = true
+		o.UseLock = true
 	})
 }
 
-func WithTx(tx *sql.Tx) QueryOptionFn {
+func UseTx(tx *sql.Tx) QueryOptionFn {
 	return QueryOptionFn(func(o *queryOptions) {
 		o.Tx = tx
 	})

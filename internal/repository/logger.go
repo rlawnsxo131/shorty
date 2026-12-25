@@ -21,11 +21,11 @@ func NewLogger(lv slog.Leveler) *Logger {
 	}
 }
 
-func (l *Logger) Debug(query string, args ...any) {
-	if !l.Logger.Enabled(context.Background(), slog.LevelDebug) {
+func (l *Logger) Debug(ctx context.Context, query string, args ...any) {
+	if !l.Logger.Enabled(ctx, slog.LevelDebug) {
 		return
 	}
-	l.Logger.Debug("[SQL]",
+	l.Logger.DebugContext(ctx, "[SQL]",
 		slog.String("query", query),
 		slog.Any("args", args),
 	)

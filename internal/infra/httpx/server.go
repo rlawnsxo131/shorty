@@ -7,8 +7,6 @@ import (
 	"log/slog"
 	"net"
 	"net/http"
-	"os/signal"
-	"syscall"
 	"time"
 )
 
@@ -45,15 +43,7 @@ func NewServer(handler http.Handler, port string) *Server {
 	}
 }
 
-func (s *Server) Run(ctx context.Context, doShutdown func(ctx context.Context)) error {
-	sigCtx, sigCtxStop := signal.NotifyContext(
-		ctx,
-		syscall.SIGINT,
-		syscall.SIGTERM,
-		syscall.SIGQUIT,
-	)
-	defer sigCtxStop()
-
+func (s *Server) Run(sigCtx context.Context) error {
 	// 고루틴 종료 및 에러 전달용 채널
 	serverErrCh := make(chan error, 1)
 
@@ -104,23 +94,6 @@ func (s *Server) Run(ctx context.Context, doShutdown func(ctx context.Context)) 
 	}
 
 	<-serverErrCh
-
-	// 남은 타임아웃 시간 내에서 DB 등 외부 리소스 정리
-	// 단, 이미 만료되었거나 남은 시간이 5초 미만이면 최소 5초 보장
-	if doShutdown != nil {
-		var cleanupCtx context.Context
-
-		if deadline, ok := shutdownCtx.Deadline(); ok && time.Until(deadline) >= 5*time.Second {
-			cleanupCtx = shutdownCtx
-		} else {
-			var cleanupCancel context.CancelFunc
-			cleanupCtx, cleanupCancel = context.WithTimeout(context.Background(), 5*time.Second)
-			defer cleanupCancel()
-		}
-
-		doShutdown(cleanupCtx)
-	}
-
-	slog.Info("HTTP server stopped")
+	slog.Info("HTTP server stopped", slog.String("addr", s.Addr))
 	return shutdownErr
 }

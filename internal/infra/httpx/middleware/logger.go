@@ -40,7 +40,6 @@ func Logger(opts LoggerOptions) func(next http.Handler) http.Handler {
 			}
 
 			defer func() {
-				// /ping/name 은 로깅하고싶고, /ping/{id} 는 로깅제외 하고싶은 경우를 대비
 				// 실제 요청 경로 일치 여부 확인
 				if _, ok := ignoreMap[r.URL.Path]; ok {
 					return
@@ -84,11 +83,16 @@ func (e *LogEntry) write(start time.Time) {
 		routePattern = rctx.RoutePattern()
 	}
 
+	status := e.ww.Status()
+	if status == 0 {
+		status = http.StatusOK
+	}
+
 	attrs := make([]slog.Attr, 0, 11+len(e.extra))
 
 	attrs = append(attrs,
 		slog.String("request_id", GetRequestID(e.r.Context())),
-		slog.Int("status", e.ww.Status()),
+		slog.Int("status", status),
 		slog.String("method", e.r.Method),
 		slog.String("host", e.r.Host),
 		slog.String("path", e.r.URL.Path),
@@ -110,18 +114,6 @@ func (e *LogEntry) Add(attrs ...slog.Attr) {
 	if !e.l.Enabled(e.r.Context(), slog.LevelInfo) {
 		return
 	}
-
-	// 기존 슬라이스의 여유 공간이 부족하면, 필요한 크기만큼 단 한 번만 확장
-	needed := len(attrs)
-	available := cap(e.extra) - len(e.extra)
-
-	if available < needed {
-		newExtra := make([]slog.Attr, len(e.extra), len(e.extra)+needed)
-		copy(newExtra, e.extra)
-		e.extra = newExtra
-	}
-
-	// 루프를 돌며 개별 append 하지 않고, 슬라이스를 한 번에 결합하는게 속도가 가장 빠름
 	e.extra = append(e.extra, attrs...)
 }
 

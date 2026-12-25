@@ -1,8 +1,11 @@
 package main
 
 import (
+	"context"
 	"log/slog"
 	"os"
+	"os/signal"
+	"syscall"
 
 	"github.com/rlawnsxo131/shorty/internal/app/admin"
 	"github.com/rlawnsxo131/shorty/internal/infra/logger"
@@ -17,13 +20,21 @@ func main() {
 	}
 	logger.SetDefault(slog.LevelDebug)
 
+	ctx, stop := signal.NotifyContext(
+		context.Background(),
+		syscall.SIGINT,
+		syscall.SIGTERM,
+		syscall.SIGQUIT,
+	)
+	defer stop()
+
 	app, err := admin.New()
 	if err != nil {
 		slog.Error("admin.New error", slog.Any("err", err))
 		os.Exit(1)
 	}
 
-	err = app.Run()
+	err = app.Run(ctx)
 	if err != nil {
 		slog.Error("app.Run error", slog.Any("err", err))
 		os.Exit(1)
