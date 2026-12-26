@@ -34,27 +34,28 @@ func ObserveRequest(observer RequestObserver, opts ObserveRequestOptions) func(n
 					return
 				}
 
-				rctx := chi.RouteContext(r.Context())
-				// 라우트 패턴(/ping/{id}) 일치 여부 확인
-				if rctx != nil {
-					if _, ok := ignoreMap[rctx.RoutePattern()]; ok {
-						return
-					}
-				}
-
-				// 제외 대상이 아닐 때만 메트릭용 route 라벨 결정
 				var route string
-				if rctx != nil {
+				if rctx := chi.RouteContext(r.Context()); rctx != nil {
 					route = rctx.RoutePattern()
 				}
-				if route == "" {
-					route = "unknown"
+				// 라우트 패턴(/ping/{id}) 일치 여부 확인
+				if route != "" {
+					if _, ok := ignoreMap[route]; ok {
+						return
+					}
 				}
 
 				// WriteHeader 미호출 시 기본 200 OK
 				status := ww.Status()
 				if status == 0 {
 					status = http.StatusOK
+				}
+
+				// 라우터 매칭 실패로 인한 404(/* 또는 빈 패턴)는 "not_found"로 통일
+				if status == http.StatusNotFound {
+					route = "not_found"
+				} else if route == "" {
+					route = "unknown"
 				}
 
 				observer.ObserveHTTPRequest(
