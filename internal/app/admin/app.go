@@ -34,13 +34,11 @@ func New() (*App, error) {
 	r.Use(middleware.ClientIP(middleware.ClientIPOptions{
 		TrustIPs: []string{"127.0.0.1/32", "::1/128"},
 	}))
-
 	// prometheus 지표 측정
 	r.Use(middleware.InFlight(metrics))
 	r.Use(middleware.ObserveRequest(metrics, middleware.ObserveRequestOptions{
 		IgnorePaths: []string{"/health", "/metrics"},
 	}))
-
 	r.Use(middleware.Logger(middleware.LoggerOptions{
 		IgnorePaths: []string{"/health"},
 	}))
@@ -101,7 +99,7 @@ func (a *App) Run(ctx context.Context) error {
 	// 모든 서버가 정상 종료되거나 타임아웃(최대 30초)으로 닫힐 때까지 대기
 	runErr := g.Wait()
 
-	// 모든 서버가 종료된 후, 독립된 5초 예산을 보장하여 DB 및 공용 리소스 정리
+	// 모든 서버가 종료된 후, 5초를 보장하여 DB 및 공용 리소스 정리
 	cleanupCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 
@@ -109,6 +107,10 @@ func (a *App) Run(ctx context.Context) error {
 	go func() {
 		defer close(doneChan)
 
+		// 나중에 생성된 리소스가 먼저 생성된 리소스에 의존하는 경우가 많기 때문에, 다른 리소스 추가 시 역순으로 추가
+		// ex)
+		// - 생성 순서 : DB 연결 -> Redis 연결 -> Kafka 프로듀서 생성
+		// - 종료 순서 : Kafka 프로듀서 닫기 -> Redis 닫기 -> DB 닫기
 		if a.db != nil {
 			if err := a.db.Close(); err != nil {
 				slog.Error("db close error", slog.Any("err", err))
@@ -116,7 +118,6 @@ func (a *App) Run(ctx context.Context) error {
 				slog.Info("db connection closed")
 			}
 		}
-		// 추후 다른 리소스 추가 시 여기에 역순으로 추가
 	}()
 
 	select {

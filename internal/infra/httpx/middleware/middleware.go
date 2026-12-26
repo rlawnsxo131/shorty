@@ -58,7 +58,7 @@ func wrapResponseWriter(w http.ResponseWriter, protoMajor int) chi_middleware.Wr
 // 	MaxAge:           300,
 // }))
 // r.Use(middleware.COP(middleware.COPOptions{
-// 	TrustedOrigins: []string{"https://localhost:8080", "https://localhost:8081", "https://localhost:8082"},
+// 	TrustedOrigins: []string{"http://localhost:8082"},
 // }))
 // r.Use(middleware.Recoverer)
 // r.Use(middleware.Timeout(time.Second * 10))
