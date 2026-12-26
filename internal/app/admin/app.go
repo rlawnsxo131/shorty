@@ -37,7 +37,7 @@ func New() (*App, error) {
 	// prometheus 지표 측정
 	r.Use(middleware.InFlight(metrics))
 	r.Use(middleware.ObserveRequest(metrics, middleware.ObserveRequestOptions{
-		IgnorePaths: []string{"/health", "/metrics"},
+		IgnorePaths: []string{"/health"},
 	}))
 	r.Use(middleware.Logger(middleware.LoggerOptions{
 		IgnorePaths: []string{"/health"},
@@ -80,7 +80,7 @@ func New() (*App, error) {
 
 	apiServer := httpx.NewServer(r, "8081")
 	// @TODO 차후 외부에 오픈된 api 에서도 접근을 허용해야 한다면 apiServer 에서 제공가능하도록 작업 필요
-	metricServer := httpx.NewServer(metrics.Handler(), "9090")
+	metricServer := httpx.NewServer(metrics.Handler("/metrics"), "9090")
 
 	app := App{
 		apiServer:    apiServer,
@@ -107,7 +107,7 @@ func (a *App) Run(ctx context.Context) error {
 	go func() {
 		defer close(doneChan)
 
-		// 나중에 생성된 리소스가 먼저 생성된 리소스에 의존하는 경우가 많기 때문에, 다른 리소스 추가 시 역순으로 추가
+		// 다른 리소스 추가 시 역순으로 추가
 		// ex)
 		// - 생성 순서 : DB 연결 -> Redis 연결 -> Kafka 프로듀서 생성
 		// - 종료 순서 : Kafka 프로듀서 닫기 -> Redis 닫기 -> DB 닫기

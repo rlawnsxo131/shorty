@@ -107,9 +107,9 @@ func (m *Metrics) RegisterDBStats(db *sql.DB, dbName string) error {
 	return m.Registry.Register(collectors.NewDBStatsCollector(db, dbName))
 }
 
-func (m *Metrics) Handler() http.Handler {
+func (m *Metrics) Handler(path string) http.Handler {
 	mux := http.NewServeMux()
-	mux.Handle("/metrics", promhttp.HandlerFor(
+	mux.Handle(path, promhttp.HandlerFor(
 		m.Registry,
 		promhttp.HandlerOpts{
 			EnableOpenMetrics:   true,

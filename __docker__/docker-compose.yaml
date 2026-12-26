@@ -1,0 +1,86 @@
+services:
+  shorty-mysql:
+    image: mysql:8.4
+    container_name: shorty-mysql
+    restart: unless-stopped
+    ports:
+      - "3306:3306"
+    environment:
+      TZ: Asia/Seoul
+      MYSQL_ROOT_PASSWORD: root_secret_password!
+      MYSQL_DATABASE: shorty
+      MYSQL_USER: shorty_user
+      MYSQL_PASSWORD: shorty_secret_password!
+    volumes:
+      - ./mysql/data:/var/lib/mysql
+      - ./mysql/conf/my.cnf:/etc/mysql/conf.d/my.cnf:ro
+      - ./mysql/log:/var/log/mysql
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "mysqladmin",
+          "ping",
+          "-h",
+          "localhost",
+          "-u",
+          "root",
+          "-proot_secret_password!",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks:
+      - shorty-net
+
+  # 일반 캐시 전용 (휘발 가능, 메모리 부족 시 LRU 삭제)
+  shorty-valkey-cache:
+    image: valkey/valkey:9.2-alpine
+    container_name: shorty-valkey-cache
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    environment:
+      TZ: Asia/Seoul
+    volumes:
+      - ./valkey/cache-data:/data
+      - ./valkey/conf/valkey.conf:/usr/local/etc/valkey/valkey.conf:ro
+    command: valkey-server /usr/local/etc/valkey/valkey.conf
+    healthcheck:
+      test:
+        ["CMD-SHELL", "valkey-cli -a valkey_secret_password! ping | grep PONG"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    networks:
+      - shorty-net
+
+  # 분산 락 / 세션 / 메시지 큐 전용 (데이터 절대 보호: noeviction)
+  shorty-valkey-state:
+    image: valkey/valkey:9.2-alpine
+    container_name: shorty-valkey-state
+    restart: unless-stopped
+    ports:
+      - "6380:6379"
+    environment:
+      TZ: Asia/Seoul
+    volumes:
+      - ./valkey/state-data:/data
+      - ./valkey/conf/valkey-state.conf:/usr/local/etc/valkey/valkey.conf:ro
+    command: valkey-server /usr/local/etc/valkey/valkey.conf
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "valkey-cli -a valkey_state_secret_password! ping | grep PONG",
+        ]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    networks:
+      - shorty-net
+
+networks:
+  shorty-net:
+    driver: bridge
