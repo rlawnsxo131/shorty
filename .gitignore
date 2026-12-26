@@ -1,0 +1,45 @@
+# 컴파일된 바이너리 및 실행 파일
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+/bin/
+/dist/
+/build/
+
+# air 임시 빌드 디렉토리
+/tmp/
+
+# 테스트 커버리지 및 프로파일링 결과물
+*.test
+*.out
+coverage.txt
+coverage.html
+*.prof
+*.pprof
+
+# go 워크스페이스 로컬 설정 (개인 개발 환경용)
+go.work
+go.work.sum
+
+
+# docker 로컬 볼륨 데이터 및 로그
+__docker__/mysql/data/
+__docker__/mysql/log/
+__docker__/valkey/cache-data/
+__docker__/valkey/state-data/
+
+
+# IDE 및 OS 임시 파일
+# vscode
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+
+# goland / jetbrains
+.idea/
+
+# mac / windows
+.DS_Store
+Thumbs.db
