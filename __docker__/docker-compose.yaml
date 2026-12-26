@@ -57,24 +57,21 @@ services:
       - shorty-net
 
   # 분산 락 / 세션 / 메시지 큐 전용 (데이터 절대 보호: noeviction)
-  shorty-valkey-state:
+  shorty-valkey-persist:
     image: valkey/valkey:9.2-alpine
-    container_name: shorty-valkey-state
+    container_name: shorty-valkey-persist
     restart: unless-stopped
     ports:
       - "6380:6379"
     environment:
       TZ: Asia/Seoul
     volumes:
-      - ./valkey/state-data:/data
-      - ./valkey/conf/valkey-state.conf:/usr/local/etc/valkey/valkey.conf:ro
+      - ./valkey/persist-data:/data
+      - ./valkey/conf/valkey-persist.conf:/usr/local/etc/valkey/valkey.conf:ro
     command: valkey-server /usr/local/etc/valkey/valkey.conf
     healthcheck:
       test:
-        [
-          "CMD-SHELL",
-          "valkey-cli -a valkey_state_secret_password! ping | grep PONG",
-        ]
+        ["CMD-SHELL", "valkey-cli -a valkey_persist_password! ping | grep PONG"]
       interval: 10s
       timeout: 3s
       retries: 5

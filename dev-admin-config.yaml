@@ -1,30 +1,27 @@
 app:
-  port: 8080
   timezone: Asia/Seoul
   log_level: debug
 
 http:
-  # 응답 데이터 전송 최대 시간
-  # http 핸들러타임아웃 보다 커야 안정적
-  write_timeout: 15
+  port: 8080
 
-  # 핸들러 비즈니스 로직 처리 최대 시간 (write_timeout 보다 작아야 안전함)
-  handler_timeout: 10
-
-  # 요청 헤더를 읽는 최대 시간
-  read_header_timeout: 5
-
-  # 요청 바디를 읽는 최대 시간
-  read_timeout: 15
-
-  # 연결(Keep-Alive)을 유지하는 최대 시간
-  idle_timeout: 60
+  timeout:
+    # 핸들러 비즈니스 로직 처리 최대 시간 (write 보다 작아야 안전함)
+    handler: 10
+    # 응답 데이터 전송 최대 시간 (handler 보다 커야 안정적)
+    write: 15
+    # 요청 헤더를 읽는 최대 시간
+    read_header: 5
+    # 요청 바디를 읽는 최대 시간
+    read: 15
+    # 연결(Keep-Alive)을 유지하는 최대 시간
+    idle: 60
 
   # request ip 기록시, 아래 ip 는 신뢰할수 있는 ip 로 판단
   # 아래 ip 에 해당하지 않는 ip 중 첫번째 ip 를 외부 요청 ip 로 판단
   trust_ips:
     - "127.0.0.1/32" # 로컬 개발 환경용 루프백 (IPv4)
-    - "::1/128" # 로컬 개발 환경용 루프백 (IPv6)
+    - "::1/128"      # 로컬 개발 환경용 루프백 (IPv6)
     # ex)
     # - "10.0.0.0/8"     # AWS VPC 기본 내부 사설망 대역
     # - "172.16.0.0/12"  # AWS ECS, EKS(도커 CNI) 사설 대역
@@ -39,28 +36,40 @@ http:
 mysql:
   user: shorty_user
   password: "shorty_secret_password!"
-  addr: 127.0.0.1
+  net: tcp
+  addr: 127.0.0.1:3306
   db_name: shorty
 
-  # 서버 초기 연결 제한 시간
-  timeout: 5
+  timeout:
+    connect: 5  # 서버 초기 연결 제한 시간
+    read: 10    # 쿼리 읽기 제한 시간
+    write: 10   # 쿼리 쓰기 제한 시간
 
-  # 쿼리 읽기 제한 시간
-  read_timeout: 10
+  pool:
+    max_open_conns: 10 # 동시에 열 수 있는 최대 커넥션 수
+    max_idle_conns: 10 # 풀(Pool)에 유휴 상태로 대기시킬 최대 커넥션 수 (max_open 과 동일한걸 권장)
+    max_life_time: 300 # 커넥션 최대 재사용 시간 (초, MySQL wait_timeout보다 짧아야 함)
+    max_idle_time: 180 # 유휴 커넥션이 풀에 머물 수 있는 최대 시간 (초)
 
-  # 쿼리 쓰기 제한 시간
-  write_timeout: 10
+valkey:
+  cache:
+    addr: 127.0.0.1:6379
+    password: "valkey_secret_password!"
+    db: 0
+  persist:
+    addr: 127.0.0.1:6380
+    password: "valkey_persist_password!"
+    db: 0
 
 metrics:
   port: 9090
   path: /metrics
-  # true일 경우 메인 API 서버(app.port)에도 /metrics 라우트를 함께 등록
+  # true일 경우 메인 API 서버(http.port)에도 /metrics 라우트를 함께 등록
   expose_on_main: true
 
 auth:
   # local 또는 external
   mode: local
-
   # external:
   #   url: https://example.com
-  #   timeout: 3000
+  #   timeout: 3 # (단위: 초)
