@@ -103,6 +103,7 @@ func New(ctx context.Context) (*App, error) {
 	metricServer := httpx.NewServer(metrics.Handler("/metrics"), "9090")
 
 	app := App{
+		db:           db,
 		apiServer:    apiServer,
 		metricServer: metricServer,
 	}

@@ -7,7 +7,7 @@ include_dir = ["cmd", "internal", "x"]
 include_ext = ["go", "tpl", "tmpl", "html", "toml"]
 exclude_dir = ["assets", "tmp", "vendor", "testdata"]
 
-cmd = "CGO_ENABLED=0 go build -o ./tmp/admin ./cmd/admin/main.go"
+cmd = "CGO_ENABLED=0 go build -o ./tmp/admin ./cmd/admin"
 
 # 둘 다 같이 쓸 때 (환경변수는 앞, 플래그는 뒤)
 # full_bin = "APP_ENV=dev ./tmp/admin -config=./dev-admin-config.yaml"
