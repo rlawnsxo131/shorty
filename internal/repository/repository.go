@@ -8,7 +8,7 @@ import (
 // 	apply(*queryOptions)
 // }
 
-type queryOptions struct {
+type QueryOptions struct {
 	UseLock bool
 	Tx      *sql.Tx
 }
@@ -17,26 +17,26 @@ type queryOptions struct {
 // @link https://github.com/uber-go/guide/blob/master/style.md#verify-interface-compliance
 // var _ QueryOption = (*queryOptionFunc)(nil)
 
-type QueryOptionFn func(*queryOptions)
+type QueryOptionFn func(*QueryOptions)
 
-func (f QueryOptionFn) apply(o *queryOptions) {
+func (f QueryOptionFn) apply(o *QueryOptions) {
 	f(o)
 }
 
 func UseLock() QueryOptionFn {
-	return QueryOptionFn(func(o *queryOptions) {
+	return QueryOptionFn(func(o *QueryOptions) {
 		o.UseLock = true
 	})
 }
 
 func UseTx(tx *sql.Tx) QueryOptionFn {
-	return QueryOptionFn(func(o *queryOptions) {
+	return QueryOptionFn(func(o *QueryOptions) {
 		o.Tx = tx
 	})
 }
 
-func applyOptions(opts []QueryOptionFn) queryOptions {
-	var qOpts queryOptions
+func ApplyOptions(opts []QueryOptionFn) QueryOptions {
+	var qOpts QueryOptions
 
 	for _, opt := range opts {
 		if opt != nil {
