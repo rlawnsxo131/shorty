@@ -1,21 +1,18 @@
 app:
   timezone: Asia/Seoul
-  log_level: debug
+  log:
+    level: debug
+    file_path: "" # 비어있으면 stdout 만 출력, 지정 시 파일에도 출력 (예: "./logs/app.log")
 
 http:
   port: 8080
 
   timeout:
-    # 핸들러 비즈니스 로직 처리 최대 시간 (write 보다 작아야 안전함)
-    handler: 10
-    # 응답 데이터 전송 최대 시간 (handler 보다 커야 안정적)
-    write: 15
-    # 요청 헤더를 읽는 최대 시간
-    read_header: 5
-    # 요청 바디를 읽는 최대 시간
-    read: 15
-    # 연결(Keep-Alive)을 유지하는 최대 시간
-    idle: 60
+    handler: 10 # 핸들러 비즈니스 로직 처리 최대 시간 (write 보다 작아야 안전함)
+    write: 15 # 응답 데이터 전송 최대 시간 (handler 보다 커야 안정적)
+    read_header: 5 # 요청 헤더를 읽는 최대 시간
+    read: 15 # 요청 바디를 읽는 최대 시간
+    idle: 60 # 연결(Keep-Alive)을 유지하는 최대 시간
 
   # request ip 기록시, 아래 ip 는 신뢰할수 있는 ip 로 판단
   # 아래 ip 에 해당하지 않는 ip 중 첫번째 ip 를 외부 요청 ip 로 판단
@@ -39,6 +36,7 @@ mysql:
   net: tcp
   addr: 127.0.0.1:3306
   db_name: shorty
+  init_schema: true # 애플리케이션 기동 시 초기 테이블 자동 생성 여부 (운영 환경에서는 false 권장)
 
   timeout:
     connect: 5  # 서버 초기 연결 제한 시간
@@ -64,12 +62,4 @@ valkey:
 metrics:
   port: 9090
   path: /metrics
-  # true일 경우 메인 API 서버(http.port)에도 /metrics 라우트를 함께 등록
-  expose_on_main: true
-
-auth:
-  # local 또는 external
-  mode: local
-  # external:
-  #   url: https://example.com
-  #   timeout: 3 # (단위: 초)
+  expose_on_main: true # true일 경우 메인 API 서버(http.port)에도 /metrics 라우트를 함께 등록

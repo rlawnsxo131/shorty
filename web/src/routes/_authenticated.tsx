@@ -1,7 +1,7 @@
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { isAxiosError } from "axios";
 import { authQueries } from "#/features/auth/tanstack";
-import { AuthenticatedLayout } from "#/routes/_authenticated/_components/authenticated-layout";
+import { AuthenticatedLayout } from "#/routes/_authenticated/-components/authenticated-layout";
 
 export const Route = createFileRoute("/_authenticated")({
 	component: RouteComponent,

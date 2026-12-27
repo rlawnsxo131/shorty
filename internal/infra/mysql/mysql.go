@@ -17,8 +17,8 @@ func New() (*sql.DB, error) {
 	}
 
 	cfg := mysql.Config{
-		User:   "root",
-		Passwd: "1234",
+		User:   "shorty_user",
+		Passwd: "shorty_secret_password!",
 		Net:    "tcp",
 		Addr:   "127.0.0.1:3306",
 		DBName: "shorty",

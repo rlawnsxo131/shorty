@@ -3,6 +3,8 @@ package admin
 import (
 	"context"
 	"database/sql"
+	"errors"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"time"
@@ -12,6 +14,7 @@ import (
 	"github.com/rlawnsxo131/shorty/internal/infra/httpx"
 	"github.com/rlawnsxo131/shorty/internal/infra/httpx/middleware"
 	"github.com/rlawnsxo131/shorty/internal/infra/metrics"
+	"github.com/rlawnsxo131/shorty/internal/infra/mysql"
 	"golang.org/x/sync/errgroup"
 )
 
@@ -21,15 +24,32 @@ type App struct {
 	metricServer *httpx.Server
 }
 
-func New() (*App, error) {
+func New(ctx context.Context) (*App, error) {
 	r := chi.NewRouter()
 	metrics := metrics.New()
-	// if err := metrics.RegisterDBStats(db, "shorty"); err != nil {
-	// 	_ = db.Close() // 등록 실패 시 이미 열린 DB 커넥션 정리
-	// 	return nil, err
-	// }
+	db, err := mysql.New()
+	if err != nil {
+		return nil, err
+	}
 
-	// middleware
+	// @TODO init schema if 문 필요
+	schemaCtx, schemaCtxCancel := context.WithTimeout(ctx, 10*time.Second)
+	defer schemaCtxCancel()
+	if err := mysql.InitSchema(schemaCtx, db); err != nil {
+		if closeErr := db.Close(); closeErr != nil {
+			return nil, fmt.Errorf("init schema: %w", errors.Join(err, closeErr))
+		}
+		return nil, fmt.Errorf("init schema: %w", err)
+	}
+
+	if err := metrics.RegisterDBStats(db, "shorty"); err != nil {
+		// 등록 실패 시 이미 열린 DB 커넥션 정리
+		if closeErr := db.Close(); closeErr != nil {
+			return nil, fmt.Errorf("register db stats: %w", errors.Join(err, closeErr))
+		}
+		return nil, fmt.Errorf("register db stats: %w", err)
+	}
+
 	r.Use(middleware.RequestID)
 	r.Use(middleware.ClientIP(middleware.ClientIPOptions{
 		TrustIPs: []string{"127.0.0.1/32", "::1/128"},
@@ -96,12 +116,11 @@ func (a *App) Run(ctx context.Context) error {
 	g.Go(func() error { return a.metricServer.Run(ctx) })
 	g.Go(func() error { return a.apiServer.Run(ctx) })
 
-	// 모든 서버가 정상 종료되거나 타임아웃(최대 30초)으로 닫힐 때까지 대기
 	runErr := g.Wait()
 
-	// 모든 서버가 종료된 후, 5초를 보장하여 DB 및 공용 리소스 정리
-	cleanupCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	defer cancel()
+	// 모든 서버가 종료된 후(timeout 이 나더라도), 5초를 보장하여 DB 및 공용 리소스 정리
+	cleanupCtx, cleanupCtxCancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cleanupCtxCancel()
 
 	doneChan := make(chan struct{})
 	go func() {
@@ -111,12 +130,10 @@ func (a *App) Run(ctx context.Context) error {
 		// ex)
 		// - 생성 순서 : DB 연결 -> Redis 연결 -> Kafka 프로듀서 생성
 		// - 종료 순서 : Kafka 프로듀서 닫기 -> Redis 닫기 -> DB 닫기
-		if a.db != nil {
-			if err := a.db.Close(); err != nil {
-				slog.Error("db close error", slog.Any("err", err))
-			} else {
-				slog.Info("db connection closed")
-			}
+		if err := a.db.Close(); err != nil {
+			slog.Error("db close error", slog.Any("err", err))
+		} else {
+			slog.Info("db connection closed")
 		}
 	}()
 

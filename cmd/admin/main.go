@@ -20,21 +20,21 @@ func main() {
 	}
 	logger.SetDefault(slog.LevelDebug)
 
-	ctx, stop := signal.NotifyContext(
+	sigCtx, sigCtxCancel := signal.NotifyContext(
 		context.Background(),
 		syscall.SIGINT,
 		syscall.SIGTERM,
 		syscall.SIGQUIT,
 	)
-	defer stop()
+	defer sigCtxCancel()
 
-	app, err := admin.New()
+	app, err := admin.New(sigCtx)
 	if err != nil {
 		slog.Error("admin.New error", slog.Any("err", err))
 		os.Exit(1)
 	}
 
-	err = app.Run(ctx)
+	err = app.Run(sigCtx)
 	if err != nil {
 		slog.Error("app.Run error", slog.Any("err", err))
 		os.Exit(1)

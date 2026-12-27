@@ -8,6 +8,7 @@ package config
 // configPath := flag.String("config", "", "path to config file")
 // flag.Parse()
 
+// @TODO 여기 작업 시작해야함
 type Config struct {
 }
 

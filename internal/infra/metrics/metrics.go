@@ -31,9 +31,12 @@ func New() *Metrics {
 	reg.MustRegister(
 		collectors.NewGoCollector(
 			collectors.WithGoCollectorRuntimeMetrics(
-				collectors.MetricsScheduler, // /sched/latencies:seconds, /sched/goroutines:goroutines 등 포함
-				collectors.MetricsMemory,    // /memory/classes/heap/* 세부 메모리 지표 포함
-				collectors.MetricsGC,        // /gc/cycles/*, /gc/limiter/* 등 GC 핵심 지표 포함
+				// /sched/latencies:seconds, /sched/goroutines:goroutines 등 포함
+				collectors.MetricsScheduler,
+				// /memory/classes/heap/* 세부 메모리 지표 포함
+				collectors.MetricsMemory,
+				// /gc/cycles/*, /gc/limiter/* 등 GC 핵심 지표 포함
+				collectors.MetricsGC,
 				collectors.GoRuntimeMetricsRule{
 					// 프리셋에 빠진 뮤텍스 경합 및 GC CPU 점유율만 명시적으로 추가
 					Matcher: regexp.MustCompile(`^(/sync/mutex/wait/total:seconds|/cpu/classes/gc/total:cpu-seconds)$`),
@@ -43,7 +46,7 @@ func New() *Metrics {
 		collectors.NewProcessCollector(collectors.ProcessCollectorOpts{}),
 	)
 
-	// 메트릭 객체 생성과 커스텀 레지스트리(reg) 등록(MustRegister)을 한 번에 처리해 주는 팩토리(Factory)를 반환
+	// 메트릭 객체 생성과 커스텀 레지스트리(reg) 등록(MustRegister)을 한 번에 처리해 주는 팩토리(Factory) 반환
 	factory := promauto.With(reg)
 
 	return &Metrics{
@@ -54,7 +57,7 @@ func New() *Metrics {
 				Help:    "Duration of HTTP requests in seconds",
 				Buckets: prometheus.DefBuckets,
 			},
-			[]string{"method", "route", "status"}, // 라벨 정의
+			[]string{"method", "route", "status"},
 		),
 		httpResponseSize: factory.NewHistogramVec(
 			prometheus.HistogramOpts{
@@ -112,9 +115,11 @@ func (m *Metrics) Handler(path string) http.Handler {
 	mux.Handle(path, promhttp.HandlerFor(
 		m.Registry,
 		promhttp.HandlerOpts{
-			EnableOpenMetrics:   true,
-			Timeout:             5 * time.Second, // 수집 시간 제한
-			MaxRequestsInFlight: 5,               // 동시 스크래핑 개수 제한
+			EnableOpenMetrics: true,
+			// 수집 시간 제한
+			Timeout: 5 * time.Second,
+			// 동시 스크래핑 개수 제한
+			MaxRequestsInFlight: 5,
 		},
 	))
 	return mux

@@ -29,14 +29,10 @@
 		padding: 0.5rem;
 		gap: 0.25rem;
 
-		/* @TODO: 이거 글씨 안흔들리게 하는 작업중 */
 		.logo {
 			display: inline-flex;
 			align-items: center;
 			justify-content: center;
-			flex-shrink: 0;
-			font-size: 1.25rem;
-			font-weight: 600;
 			color: var(--gray-12);
 		}
 	}
