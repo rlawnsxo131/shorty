@@ -7,7 +7,7 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/rlawnsxo131/shorty/internal/app/admin"
+	"github.com/rlawnsxo131/shorty/internal/app/web"
 	"github.com/rlawnsxo131/shorty/internal/infra/logger"
 	"github.com/rlawnsxo131/shorty/internal/infra/tz"
 )
@@ -28,15 +28,15 @@ func main() {
 	)
 	defer sigCtxCancel()
 
-	app, err := admin.New(sigCtx)
+	app, err := web.New(sigCtx)
 	if err != nil {
-		slog.Error("admin.New error", slog.Any("err", err))
+		slog.Error("web.New error", slog.Any("err", err))
 		os.Exit(1)
 	}
 
 	err = app.Run(sigCtx)
 	if err != nil {
-		slog.Error("app.Run error", slog.Any("err", err))
+		slog.Error("web.Run error", slog.Any("err", err))
 		os.Exit(1)
 	}
 }

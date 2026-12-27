@@ -1,4 +1,4 @@
-package admin
+package web
 
 import (
 	"context"
@@ -10,7 +10,8 @@ import (
 	"time"
 
 	"github.com/go-chi/chi/v5"
-	"github.com/rlawnsxo131/shorty/internal/app/admin/internal/handler"
+
+	"github.com/rlawnsxo131/shorty/internal/app/web/internal/handler"
 	"github.com/rlawnsxo131/shorty/internal/infra/httpx"
 	"github.com/rlawnsxo131/shorty/internal/infra/httpx/middleware"
 	"github.com/rlawnsxo131/shorty/internal/infra/metrics"
@@ -43,7 +44,6 @@ func New(ctx context.Context) (*App, error) {
 	}
 
 	if err := metrics.RegisterDBStats(db, "shorty"); err != nil {
-		// 등록 실패 시 이미 열린 DB 커넥션 정리
 		if closeErr := db.Close(); closeErr != nil {
 			return nil, fmt.Errorf("register db stats: %w", errors.Join(err, closeErr))
 		}
@@ -83,7 +83,6 @@ func New(ctx context.Context) (*App, error) {
 	r.Use(middleware.Recoverer)
 	r.Use(middleware.Timeout(time.Second * 10))
 
-	// handler
 	healthHandler := handler.NewHealth()
 	r.Mount(healthHandler.Path(), healthHandler.Router())
 
@@ -112,14 +111,14 @@ func New(ctx context.Context) (*App, error) {
 }
 
 func (a *App) Run(ctx context.Context) error {
-	g, ctx := errgroup.WithContext(ctx)
+	g, gCtx := errgroup.WithContext(ctx)
 
-	g.Go(func() error { return a.metricServer.Run(ctx) })
-	g.Go(func() error { return a.apiServer.Run(ctx) })
+	g.Go(func() error { return a.metricServer.Run(gCtx) })
+	g.Go(func() error { return a.apiServer.Run(gCtx) })
 
 	runErr := g.Wait()
 
-	// 모든 서버가 종료된 후(timeout 이 나더라도), 5초를 보장하여 DB 및 공용 리소스 정리
+	// 모든 서버가 종료된 후(서버 종료시 timeout 이 나더라도), 5초를 보장하여 DB 및 공용 리소스 정리
 	cleanupCtx, cleanupCtxCancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cleanupCtxCancel()
 
